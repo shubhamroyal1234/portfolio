@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CGPA calculator &middot; Shubham Kumar</title>
+<meta name="description" content="A working SGPA and CGPA calculator on the 10 point scale. Add subjects and credits, save each semester, and the running CGPA updates. Runs offline.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="index.html">Shubham<b>.</b></a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="skills.html">Skills</a>
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="nav-cta" href="contact.html">Let's talk
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home <span aria-hidden="true">&#8599;</span></a>
+    <a href="about.html">About <span aria-hidden="true">&#8599;</span></a>
+    <a href="skills.html">Skills <span aria-hidden="true">&#8599;</span></a>
+    <a href="projects.html" aria-current="page">Projects <span aria-hidden="true">&#8599;</span></a>
+    <a href="contact.html">Contact <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head demo-head">
+    <div class="wrap">
+      <a class="demo-back" href="projects.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        All projects
+      </a>
+      <div class="eyebrow reveal">
+        <span class="left"><span class="dot"></span>Demo 03</span>
+        <span>Runs in this page</span>
+      </div>
+      <h1 class="display reveal d1">CGPA<br>calculator.</h1>
+      <p class="lede reveal d2">A calculator I actually use at the end of a semester. Add each subject with its credits and grade, and it works out the SGPA. Save the semester and it keeps the running CGPA across all of them.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="app reveal">
+        <div class="app-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>cgpa &middot; saved in this browser</span>
+        </div>
+        <div class="app-body">
+          <div class="table-wrap">
+            <table class="rec">
+              <caption class="sr-only">Subjects this semester</caption>
+              <thead><tr><th scope="col">Subject</th><th scope="col">Credits</th><th scope="col">Grade</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+              <tbody id="rowBody"></tbody>
+            </table>
+          </div>
+          <div class="toolbar">
+            <button class="icon-btn" type="button" id="addRow">Add subject</button>
+            <button class="icon-btn" type="button" id="resetCalc">Reset demo</button>
+          </div>
+          <div class="calc-total">
+            <div><span>SGPA this semester</span><b id="sgpa">0.00</b></div>
+            <div><span>Credits</span><b id="credits">0</b></div>
+            <div><span>Semesters saved</span><b id="semCount">0</b></div>
+            <div><span>CGPA</span><b id="cgpa">0.00</b></div>
+          </div>
+          <div class="toolbar">
+            <label class="sr-only" for="semLabel">Name this semester</label>
+            <input class="input" id="semLabel" maxlength="20" placeholder="Semester 8" value="Semester 8">
+            <button class="btn btn-primary btn-sm" type="button" id="saveSem">Save this semester</button>
+          </div>
+          <p class="form-hint" id="calcHint" role="status"></p>
+          <ul class="saved" id="savedList"></ul>
+        </div>
+      </div>
+      <p class="demo-note">O is 10 points, A+ is 9, and so on down to F at 0. SGPA weights each subject by its credits; CGPA does the same across the semesters you save. The draft and the saved list live in this browser only.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <h2 class="h2">Want the code for this?</h2>
+        <a class="btn btn-primary" href="contact.html">Ask me for it
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <p class="display">Let's build<br>something.</p>
+      <a class="btn btn-ghost" href="projects.html">Back to projects
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; <span data-year>2026</span> Shubham Kumar</span>
+      <span>Bhopal, India</span>
+      <span>Hand-coded, no frameworks</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DRAFT = 'sk-cgpa-draft-v1';
+  var SAVED = 'sk-cgpa-v1';
+  var POINTS = { 'O': 10, 'A+': 9, 'A': 8, 'B+': 7, 'B': 6, 'C': 5, 'P': 4, 'F': 0 };
+  var SEED_ROWS = [
+    { subject: 'Data structures', credits: 4, grade: 'A' },
+    { subject: 'Operating systems', credits: 3, grade: 'B+' },
+    { subject: 'Web technologies', credits: 3, grade: 'A+' }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var rowBody = $('rowBody'), savedList = $('savedList'), hint = $('calcHint');
+  var sgpaEl = $('sgpa'), creditsEl = $('credits'), cgpaEl = $('cgpa'), semCountEl = $('semCount');
+  var labelEl = $('semLabel');
+  var rows = loadDraft();
+  var saved = loadSaved();
+
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT);
+      if (!raw) return SEED_ROWS.map(function (r) { return Object.assign({}, r); });
+      var v = JSON.parse(raw);
+      return Array.isArray(v) && v.length ? v : SEED_ROWS.slice();
+    } catch (e) { return SEED_ROWS.slice(); }
+  }
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(SAVED);
+      if (!raw) return [];
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function saveAll() {
+    try {
+      localStorage.setItem(DRAFT, JSON.stringify(rows));
+      localStorage.setItem(SAVED, JSON.stringify(saved));
+    } catch (e) {}
+  }
+  function say(msg, quiet) {
+    hint.textContent = msg || '';
+    hint.className = 'form-hint' + (quiet ? ' is-quiet' : '');
+  }
+  function totals(list) {
+    var credits = 0, points = 0;
+    list.forEach(function (r) {
+      var c = Number(r.credits);
+      if (!isFinite(c) || c <= 0) return;
+      credits += c;
+      points += c * (POINTS[r.grade] || 0);
+    });
+    return { credits: credits, sgpa: credits ? points / credits : 0 };
+  }
+  function select(value) {
+    var s = document.createElement('select');
+    s.className = 'input';
+    Object.keys(POINTS).forEach(function (g) {
+      var o = document.createElement('option');
+      o.value = g;
+      o.textContent = g + ' (' + POINTS[g] + ')';
+      if (g === value) o.selected = true;
+      s.appendChild(o);
+    });
+    return s;
+  }
+  function renderRows() {
+    rowBody.textContent = '';
+    rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+
+      var tdS = document.createElement('td');
+      tdS.setAttribute('data-label', 'Subject');
+      var si = document.createElement('input');
+      si.className = 'input'; si.type = 'text'; si.maxLength = 40; si.value = r.subject;
+      si.setAttribute('aria-label', 'Subject ' + (i + 1));
+      si.addEventListener('input', function () { r.subject = si.value; saveAll(); });
+      tdS.appendChild(si);
+
+      var tdC = document.createElement('td');
+      tdC.setAttribute('data-label', 'Credits');
+      var ci = document.createElement('input');
+      ci.className = 'input'; ci.type = 'number'; ci.min = '0'; ci.max = '10'; ci.step = '1'; ci.value = r.credits;
+      ci.setAttribute('aria-label', 'Credits for subject ' + (i + 1));
+      ci.addEventListener('input', function () {
+        r.credits = ci.value === '' ? 0 : Number(ci.value);
+        saveAll(); update();
+      });
+      tdC.appendChild(ci);
+
+      var tdG = document.createElement('td');
+      tdG.setAttribute('data-label', 'Grade');
+      var gs = select(r.grade);
+      gs.setAttribute('aria-label', 'Grade for subject ' + (i + 1));
+      gs.addEventListener('change', function () { r.grade = gs.value; saveAll(); update(); });
+      tdG.appendChild(gs);
+
+      var tdX = document.createElement('td');
+      tdX.setAttribute('data-label', '');
+      var xb = document.createElement('button');
+      xb.type = 'button'; xb.className = 'icon-btn danger'; xb.textContent = 'Remove';
+      xb.addEventListener('click', function () {
+        if (rows.length === 1) { say('Keep at least one subject, or press Reset demo.'); return; }
+        rows.splice(i, 1);
+        saveAll(); renderRows(); update();
+        say('Subject removed.', true);
+      });
+      tdX.appendChild(xb);
+
+      tr.appendChild(tdS); tr.appendChild(tdC); tr.appendChild(tdG); tr.appendChild(tdX);
+      rowBody.appendChild(tr);
+    });
+  }
+  function renderSaved() {
+    savedList.textContent = '';
+    if (!saved.length) {
+      var li0 = document.createElement('li');
+      li0.style.color = 'var(--muted)';
+      li0.style.borderStyle = 'dashed';
+      li0.textContent = 'No semester saved yet.';
+      savedList.appendChild(li0);
+    }
+    saved.forEach(function (s, i) {
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = s.label;
+      var right = document.createElement('span');
+      var b = document.createElement('b');
+      b.textContent = s.sgpa.toFixed(2) + ' SGPA \u00b7 ' + s.credits + ' credits';
+      right.appendChild(b);
+      var xb = document.createElement('button');
+      xb.type = 'button'; xb.className = 'icon-btn danger'; xb.textContent = 'Remove';
+      xb.style.marginLeft = '10px';
+      xb.addEventListener('click', function () {
+        saved.splice(i, 1); saveAll(); renderSaved(); update();
+        say('Semester removed.', true);
+      });
+      right.appendChild(xb);
+      li.appendChild(left); li.appendChild(right);
+      savedList.appendChild(li);
+    });
+  }
+  function update() {
+    var t = totals(rows);
+    sgpaEl.textContent = t.sgpa ? t.sgpa.toFixed(2) : '0.00';
+    creditsEl.textContent = String(t.credits);
+    var allCredits = 0, allPoints = 0;
+    saved.forEach(function (s) { allCredits += s.credits; allPoints += s.sgpa * s.credits; });
+    cgpaEl.textContent = allCredits ? (allPoints / allCredits).toFixed(2) : '0.00';
+    semCountEl.textContent = String(saved.length);
+  }
+  $('addRow').addEventListener('click', function () {
+    rows.push({ subject: '', credits: 3, grade: 'A' });
+    saveAll(); renderRows(); update();
+    say('Subject added. Give it a name and its credits.', true);
+  });
+  $('saveSem').addEventListener('click', function () {
+    var t = totals(rows);
+    if (!t.credits) { say('Add at least one subject with credits before saving.'); return; }
+    var label = labelEl.value.trim() || 'Semester ' + (saved.length + 1);
+    saved.push({ label: label, credits: t.credits, sgpa: t.sgpa });
+    saveAll(); renderSaved(); update();
+    say('Saved ' + label + ' at ' + t.sgpa.toFixed(2) + ' SGPA.');
+    labelEl.value = '';
+  });
+  $('resetCalc').addEventListener('click', function () {
+    rows = SEED_ROWS.map(function (r) { return Object.assign({}, r); });
+    saved = [];
+    saveAll(); renderRows(); renderSaved(); update();
+    labelEl.value = 'Semester 8';
+    say('Demo reset to the three sample subjects.', true);
+  });
+  renderRows(); renderSaved(); update();
+})();
+</script>
+</body>
+</html>

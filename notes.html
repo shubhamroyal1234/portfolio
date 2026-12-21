@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Class notes site &middot; Shubham Kumar</title>
+<meta name="description" content="A working class notes site: create, search, edit and delete notes. Saved in the browser, no server.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="index.html">Shubham<b>.</b></a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="skills.html">Skills</a>
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="nav-cta" href="contact.html">Let's talk
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home <span aria-hidden="true">&#8599;</span></a>
+    <a href="about.html">About <span aria-hidden="true">&#8599;</span></a>
+    <a href="skills.html">Skills <span aria-hidden="true">&#8599;</span></a>
+    <a href="projects.html" aria-current="page">Projects <span aria-hidden="true">&#8599;</span></a>
+    <a href="contact.html">Contact <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head demo-head">
+    <div class="wrap">
+      <a class="demo-back" href="projects.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        All projects
+      </a>
+      <div class="eyebrow reveal">
+        <span class="left"><span class="dot"></span>Demo 04</span>
+        <span>Runs in this page</span>
+      </div>
+      <h1 class="display reveal d1">Class notes<br>site.</h1>
+      <p class="lede reveal d2">Notes and previous papers for my batch, sorted by subject. The first thing I built that other people actually used. This version keeps the useful part: write a note, tag it with a subject, find it again by any word in it.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="app reveal">
+        <div class="app-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>notes &middot; saved in this browser</span>
+        </div>
+        <div class="app-body">
+          <form id="noteForm" autocomplete="off" novalidate>
+            <div class="form-row two">
+              <div class="field"><label for="nSubject">Subject</label><input class="input" id="nSubject" maxlength="24" placeholder="Data structures" required></div>
+              <div class="field"><label for="nTitle">Title</label><input class="input" id="nTitle" maxlength="60" placeholder="Heap and priority queue notes" required></div>
+              <button class="btn btn-primary btn-sm" type="submit" id="noteSubmit">Add note</button>
+            </div>
+            <div class="field field-block"><label for="nBody">Note</label><textarea class="input" id="nBody" rows="3" maxlength="600" placeholder="The three points from the lecture, or a formula worth remembering."></textarea></div>
+          </form>
+          <p class="form-hint" id="noteHint" role="status"></p>
+          <div class="toolbar">
+            <label class="sr-only" for="noteSearch">Search notes</label>
+            <input class="input" id="noteSearch" type="search" placeholder="Search by title, subject or text">
+            <span class="count" id="noteCount">0 notes</span>
+            <button class="icon-btn" type="button" id="noteCancel" hidden>Cancel edit</button>
+            <button class="icon-btn" type="button" id="noteReset">Reset demo</button>
+          </div>
+          <div class="note-grid" id="noteGrid"></div>
+        </div>
+      </div>
+      <p class="demo-note">This is the notes site I put together for my batch, cut down to one page. Notes are saved in this browser with localStorage, so they are still there when you come back, and nowhere else.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <h2 class="h2">Want the code for this?</h2>
+        <a class="btn btn-primary" href="contact.html">Ask me for it
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <p class="display">Let's build<br>something.</p>
+      <a class="btn btn-ghost" href="projects.html">Back to projects
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; <span data-year>2026</span> Shubham Kumar</span>
+      <span>Bhopal, India</span>
+      <span>Hand-coded, no frameworks</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'sk-notes-v1';
+  var SEED = [
+    { id: 'n1', subject: 'Data structures', title: 'Heaps in one page', body: 'A heap is a complete binary tree stored in an array.\nParent of i is (i-1)/2, children are 2i+1 and 2i+2.\nInsert and delete are O(log n), building from an array is O(n).', at: '2026-11-18' },
+    { id: 'n2', subject: 'Operating systems', title: 'Deadlock, four conditions', body: 'Mutual exclusion, hold and wait, no preemption, circular wait.\nBreak any one of them and deadlock cannot happen.', at: '2026-11-24' }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('noteForm'), subjectEl = $('nSubject'), titleEl = $('nTitle'), bodyEl = $('nBody');
+  var grid = $('noteGrid'), countEl = $('noteCount'), hint = $('noteHint');
+  var searchEl = $('noteSearch'), submitBtn = $('noteSubmit'), cancelBtn = $('noteCancel'), resetBtn = $('noteReset');
+  var notes = load();
+  var editing = null;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return SEED.map(function (n) { return Object.assign({}, n); });
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return SEED.slice(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {}
+  }
+  function say(msg, quiet) {
+    hint.textContent = msg || '';
+    hint.className = 'form-hint' + (quiet ? ' is-quiet' : '');
+  }
+  function today() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1);
+    var day = String(d.getDate());
+    return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+  }
+  function render() {
+    var q = searchEl.value.trim().toLowerCase();
+    var list = notes.filter(function (n) {
+      return !q || (n.title + ' ' + n.subject + ' ' + n.body).toLowerCase().indexOf(q) > -1;
+    });
+    grid.textContent = '';
+    if (!list.length) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = notes.length ? 'No note matches that search.' : 'No notes yet. Add the first one above.';
+      grid.appendChild(empty);
+    }
+    list.forEach(function (n) {
+      var card = document.createElement('article');
+      card.className = 'note';
+      if (editing === n.id) card.style.borderColor = 'rgba(255,140,89,.45)';
+
+      var top = document.createElement('div');
+      top.className = 'note-top';
+      var pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = n.subject;
+      var when = document.createElement('span');
+      when.className = 'mono';
+      when.style.fontSize = '9.5px';
+      when.textContent = n.at;
+      top.appendChild(pill); top.appendChild(when);
+
+      var h = document.createElement('h4');
+      h.textContent = n.title;
+      var p = document.createElement('p');
+      p.textContent = n.body;
+
+      var actions = document.createElement('div');
+      actions.className = 'note-actions';
+      var eb = document.createElement('button');
+      eb.type = 'button'; eb.className = 'icon-btn'; eb.textContent = 'Edit';
+      eb.addEventListener('click', function () { startEdit(n); });
+      var db = document.createElement('button');
+      db.type = 'button'; db.className = 'icon-btn danger'; db.textContent = 'Delete';
+      db.addEventListener('click', function () { remove(n.id); });
+      actions.appendChild(eb); actions.appendChild(db);
+
+      card.appendChild(top); card.appendChild(h); card.appendChild(p); card.appendChild(actions);
+      grid.appendChild(card);
+    });
+    var n = notes.length;
+    countEl.textContent = n + (n === 1 ? ' note' : ' notes');
+  }
+  function startEdit(n) {
+    editing = n.id;
+    subjectEl.value = n.subject; titleEl.value = n.title; bodyEl.value = n.body;
+    submitBtn.textContent = 'Save note';
+    cancelBtn.hidden = false;
+    say('Editing "' + n.title + '".', true);
+    titleEl.focus();
+    render();
+  }
+  function stopEdit() {
+    editing = null;
+    submitBtn.textContent = 'Add note';
+    cancelBtn.hidden = true;
+    render();
+  }
+  function remove(id) {
+    notes = notes.filter(function (n) { return n.id !== id; });
+    if (editing === id) stopEdit();
+    save(); render();
+    say('Note deleted.');
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var subject = subjectEl.value.trim();
+    var title = titleEl.value.trim();
+    var text = bodyEl.value.trim();
+    if (!subject || !title) { say('A subject and a title are enough to save a note.'); return; }
+    if (editing) {
+      notes.forEach(function (n) {
+        if (n.id === editing) { n.subject = subject; n.title = title; n.body = text; n.at = today(); }
+      });
+      stopEdit(); save(); render();
+      say('Saved changes to "' + title + '".');
+    } else {
+      notes.unshift({ id: 'n' + Date.now(), subject: subject, title: title, body: text, at: today() });
+      save(); render();
+      say('Added "' + title + '".');
+    }
+    form.reset();
+    subjectEl.focus();
+  });
+  cancelBtn.addEventListener('click', function () { form.reset(); stopEdit(); say('Edit cancelled.', true); });
+  searchEl.addEventListener('input', render);
+  resetBtn.addEventListener('click', function () {
+    notes = SEED.map(function (n) { return Object.assign({}, n); });
+    form.reset(); stopEdit(); save(); render();
+    searchEl.value = '';
+    say('Demo reset to the two sample notes.', true);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

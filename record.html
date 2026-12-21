@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Student record system &middot; Shubham Kumar</title>
+<meta name="description" content="A working student record system that runs in the page: add, search, edit and delete records. Saved in the browser, no server.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="index.html">Shubham<b>.</b></a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="skills.html">Skills</a>
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <a class="nav-cta" href="contact.html">Let's talk
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home <span aria-hidden="true">&#8599;</span></a>
+    <a href="about.html">About <span aria-hidden="true">&#8599;</span></a>
+    <a href="skills.html">Skills <span aria-hidden="true">&#8599;</span></a>
+    <a href="projects.html" aria-current="page">Projects <span aria-hidden="true">&#8599;</span></a>
+    <a href="contact.html">Contact <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head demo-head">
+    <div class="wrap">
+      <a class="demo-back" href="projects.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        All projects
+      </a>
+      <div class="eyebrow reveal">
+        <span class="left"><span class="dot"></span>Demo 02</span>
+        <span>Runs in this page</span>
+      </div>
+      <h1 class="display reveal d1">Student record<br>system.</h1>
+      <p class="lede reveal d2">I first wrote this in C++ for a course project: store marks in files, search by roll number, print a class report. This is the same idea rebuilt for the browser. Add a record, search for it, change a mark, delete a row.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="app reveal">
+        <div class="app-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>records &middot; saved in this browser</span>
+        </div>
+        <div class="app-body">
+          <form class="form-row" id="recForm" autocomplete="off" novalidate>
+            <div class="field"><label for="roll">Roll number</label><input class="input" id="roll" name="roll" maxlength="12" placeholder="21CS014" required></div>
+            <div class="field"><label for="name">Name</label><input class="input" id="name" name="name" maxlength="40" placeholder="Aarti Verma" required></div>
+            <div class="field"><label for="marks">Marks (0 to 100)</label><input class="input" id="marks" name="marks" type="number" min="0" max="100" step="1" placeholder="78" required></div>
+            <button class="btn btn-primary btn-sm" type="submit" id="recSubmit">Add record</button>
+          </form>
+          <p class="form-hint" id="recHint" role="status"></p>
+          <div class="toolbar">
+            <label class="sr-only" for="recSearch">Search records</label>
+            <input class="input" id="recSearch" type="search" placeholder="Search by name or roll number">
+            <span class="count" id="recCount">0 records</span>
+            <button class="icon-btn" type="button" id="recCancel" hidden>Cancel edit</button>
+            <button class="icon-btn" type="button" id="recReset">Reset demo</button>
+          </div>
+          <div class="table-wrap">
+            <table class="rec">
+              <caption class="sr-only">Student records</caption>
+              <thead><tr><th scope="col">Roll</th><th scope="col">Name</th><th scope="col">Marks</th><th scope="col">Grade</th><th scope="col">Actions</th></tr></thead>
+              <tbody id="recBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">Everything stays in this browser, in localStorage. Nothing is sent anywhere, and there is no server behind it. Reset demo puts the three sample rows back.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <h2 class="h2">Want the code for this?</h2>
+        <a class="btn btn-primary" href="contact.html">Ask me for it
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <p class="display">Let's build<br>something.</p>
+      <a class="btn btn-ghost" href="projects.html">Back to projects
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; <span data-year>2026</span> Shubham Kumar</span>
+      <span>Bhopal, India</span>
+      <span>Hand-coded, no frameworks</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'sk-records-v1';
+  var SEED = [
+    { roll: '21CS001', name: 'Aarti Verma', marks: 86 },
+    { roll: '21CS014', name: 'Rohit Nair', marks: 72 },
+    { roll: '21CS027', name: 'Sana Khan', marks: 91 }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('recForm'), rollEl = $('roll'), nameEl = $('name'), marksEl = $('marks');
+  var body = $('recBody'), countEl = $('recCount'), hint = $('recHint');
+  var searchEl = $('recSearch'), submitBtn = $('recSubmit'), cancelBtn = $('recCancel'), resetBtn = $('recReset');
+  var rows = load();
+  var editing = null;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return SEED.map(function (r) { return { roll: r.roll, name: r.name, marks: r.marks }; });
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return SEED.slice(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {}
+  }
+  function grade(m) {
+    if (m >= 90) return 'O';
+    if (m >= 80) return 'A+';
+    if (m >= 70) return 'A';
+    if (m >= 60) return 'B+';
+    if (m >= 50) return 'B';
+    if (m >= 40) return 'C';
+    return 'F';
+  }
+  function say(msg, quiet) {
+    hint.textContent = msg || '';
+    hint.className = 'form-hint' + (quiet ? ' is-quiet' : '');
+  }
+  function cell(text, cls, label) {
+    var td = document.createElement('td');
+    if (cls) td.className = cls;
+    if (label) td.setAttribute('data-label', label);
+    td.textContent = text;
+    return td;
+  }
+  function render() {
+    var q = searchEl.value.trim().toLowerCase();
+    var list = rows.filter(function (r) {
+      return !q || r.name.toLowerCase().indexOf(q) > -1 || r.roll.toLowerCase().indexOf(q) > -1;
+    });
+    body.textContent = '';
+    if (!list.length) {
+      var tr0 = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.colSpan = 5;
+      td0.className = 'empty';
+      td0.textContent = rows.length ? 'No record matches that search.' : 'No records yet. Add one above.';
+      tr0.appendChild(td0);
+      body.appendChild(tr0);
+    } else {
+      list.forEach(function (r) {
+        var tr = document.createElement('tr');
+        if (editing === r.roll) tr.className = 'is-editing';
+        tr.appendChild(cell(r.roll, 'mono', 'Roll'));
+        tr.appendChild(cell(r.name, '', 'Name'));
+        tr.appendChild(cell(String(r.marks), 'mono', 'Marks'));
+        tr.appendChild(cell(grade(r.marks), '', 'Grade'));
+        var tdA = document.createElement('td');
+        tdA.setAttribute('data-label', 'Actions');
+        var wrap = document.createElement('div');
+        wrap.className = 'row-actions';
+        var eb = document.createElement('button');
+        eb.type = 'button'; eb.className = 'icon-btn'; eb.textContent = 'Edit';
+        eb.addEventListener('click', function () { startEdit(r); });
+        var db = document.createElement('button');
+        db.type = 'button'; db.className = 'icon-btn danger'; db.textContent = 'Delete';
+        db.addEventListener('click', function () { remove(r.roll); });
+        wrap.appendChild(eb); wrap.appendChild(db);
+        tdA.appendChild(wrap);
+        tr.appendChild(tdA);
+        body.appendChild(tr);
+      });
+    }
+    var n = rows.length;
+    var avg = n ? Math.round(rows.reduce(function (s, r) { return s + r.marks; }, 0) / n) : 0;
+    countEl.textContent = n + (n === 1 ? ' record' : ' records') + (n ? ' \u00b7 avg ' + avg : '');
+  }
+  function startEdit(r) {
+    editing = r.roll;
+    rollEl.value = r.roll; nameEl.value = r.name; marksEl.value = r.marks;
+    submitBtn.textContent = 'Save changes';
+    cancelBtn.hidden = false;
+    say('Editing ' + r.roll + '. Change what you need, then save.', true);
+    nameEl.focus();
+    render();
+  }
+  function stopEdit() {
+    editing = null;
+    submitBtn.textContent = 'Add record';
+    cancelBtn.hidden = true;
+    render();
+  }
+  function remove(roll) {
+    rows = rows.filter(function (r) { return r.roll !== roll; });
+    if (editing === roll) stopEdit();
+    save(); render();
+    say('Deleted ' + roll + '.');
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var roll = rollEl.value.trim().toUpperCase();
+    var name = nameEl.value.trim();
+    var marks = Math.round(Number(marksEl.value));
+    if (!roll || !name || marksEl.value === '' || isNaN(marks)) {
+      say('Fill the roll number, the name and the marks.');
+      return;
+    }
+    marks = Math.max(0, Math.min(100, marks));
+    if (editing) {
+      if (roll !== editing && rows.some(function (r) { return r.roll === roll; })) {
+        say('Roll number ' + roll + ' already exists.');
+        return;
+      }
+      rows.forEach(function (r) {
+        if (r.roll === editing) { r.roll = roll; r.name = name; r.marks = marks; }
+      });
+      stopEdit();
+      save(); render();
+      say('Saved changes to ' + roll + '.');
+    } else {
+      if (rows.some(function (r) { return r.roll === roll; })) {
+        say('Roll number ' + roll + ' already exists. Use Edit to change it.');
+        return;
+      }
+      rows.push({ roll: roll, name: name, marks: marks });
+      save(); render();
+      say('Added ' + roll + '.');
+    }
+    form.reset();
+    rollEl.focus();
+  });
+  cancelBtn.addEventListener('click', function () {
+    form.reset(); stopEdit(); say('Edit cancelled.', true);
+  });
+  searchEl.addEventListener('input', render);
+  resetBtn.addEventListener('click', function () {
+    rows = SEED.map(function (r) { return { roll: r.roll, name: r.name, marks: r.marks }; });
+    form.reset(); stopEdit(); save(); render();
+    searchEl.value = '';
+    say('Demo reset to the three sample records.', true);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
