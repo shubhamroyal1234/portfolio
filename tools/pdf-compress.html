@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>PDF size reducer · Shubham Kumar</title>
-<meta name="description" content="Reduce a PDF's file size (KB/MB) right in your browser. Target size do, compressed PDF download karo - koi file upload nahi hoti.">
+<title>PDF compressor · Shubham Kumar</title>
+<meta name="description" content="Compress a PDF in your browser and keep the text selectable. Set an exact KB target, images get re-encoded, text and fonts stay. Nothing is uploaded.">
 <link rel="icon" href="data:,">
 <style>
   :root{
@@ -40,7 +40,6 @@
 
   .shell{max-width:720px;margin:0 auto;padding:0 var(--pad) 64px;position:relative;z-index:3}
 
-  /* nav */
   .nav{display:flex;align-items:center;justify-content:space-between;gap:14px;
     padding:20px 0 0;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
   .brand{font:600 17px/1 var(--serif);letter-spacing:.02em;text-decoration:none;text-transform:none}
@@ -48,7 +47,6 @@
   .nav a.back{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
   .nav a.back:hover{color:var(--ink);border-color:var(--line-2)}
 
-  /* header */
   .head{padding:38px 0 26px;border-bottom:1px solid var(--line)}
   .eyebrow{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
   h1{font:600 clamp(30px,8.4vw,46px)/1.05 var(--serif);letter-spacing:-.02em;margin:0 0 14px}
@@ -56,7 +54,6 @@
   .lede b{color:var(--ink);font-weight:600}
   .lede-hi{margin:12px 0 0;color:var(--muted);font-size:14.5px}
 
-  /* panels */
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0 0}
   .panel h2{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:10px}
   .panel h2 span{color:var(--accent);letter-spacing:0}
@@ -64,7 +61,6 @@
   .hint.ok{color:var(--ok)}
   .hint.warn{color:var(--warn)}
 
-  /* drop zone */
   .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
     text-align:center;padding:40px 18px;border:1.5px dashed var(--line-2);border-radius:14px;
     background:rgba(242,239,233,.015);cursor:pointer;transition:border-color .18s,background .18s}
@@ -74,7 +70,6 @@
   .drop-title{font:600 17px/1.3 var(--serif)}
   .drop-sub{font-size:12.5px;color:var(--muted)}
 
-  /* file card */
   .fileinfo{display:none;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
   .fileinfo.show{display:flex}
   .fileinfo .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none;
@@ -82,7 +77,6 @@
   .fileinfo .nm{margin:0;font:600 14px/1.35 var(--sans);word-break:break-word}
   .fileinfo .mt{margin:3px 0 0;font:12px/1.5 var(--mono);color:var(--muted)}
 
-  /* fields */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .field{display:flex;flex-direction:column;gap:7px;min-width:0}
   .field label{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -91,11 +85,11 @@
     border:1px solid var(--line-2);border-radius:10px;padding:12px;
     font:500 15px/1.2 var(--sans);min-height:46px}
   input[type=number]:focus,select:focus{border-color:var(--accent);outline:none}
+  input[type=number]:disabled,select:disabled{opacity:.45}
   select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
     background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
 
-  /* chips */
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
   .chips button{
     appearance:none;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);
     border-radius:999px;padding:9px 14px;font:500 12.5px/1 var(--mono);letter-spacing:.04em;cursor:pointer;
@@ -103,7 +97,35 @@
   .chips button:hover{border-color:var(--accent);color:var(--ink)}
   .chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
 
-  /* buttons */
+  /* compression levels */
+  .levels{display:grid;gap:10px}
+  .lv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;width:100%;
+    appearance:none;background:var(--bg-2);color:var(--ink);border:1px solid var(--line-2);
+    border-radius:12px;padding:13px 14px;cursor:pointer;transition:border-color .16s,background .16s}
+  .lv:hover{border-color:var(--accent)}
+  .lv[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
+  .lv-name{font:600 14.5px/1.3 var(--sans);display:flex;align-items:center;gap:8px}
+  .lv-name em{font:500 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);
+    border:1px solid rgba(255,140,89,.45);border-radius:999px;padding:3px 6px;font-style:normal}
+  .lv-sub{grid-column:1/-1;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .lv-tag{font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--line-2);border-radius:999px;padding:4px 7px;white-space:nowrap}
+  .lv[aria-checked=true] .lv-tag{color:var(--ok);border-color:rgba(127,214,166,.45)}
+
+  /* options */
+  .opts{display:grid;gap:2px;margin-top:4px}
+  .opt{display:grid;grid-template-columns:auto 1fr;gap:2px 11px;align-items:start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .opt:first-child{border-top:0}
+  .opt input{appearance:none;width:20px;height:20px;margin:2px 0 0;border:1px solid var(--line-2);border-radius:6px;
+    background:var(--bg-2);cursor:pointer;position:relative;flex:none}
+  .opt input:checked{background:var(--accent);border-color:var(--accent)}
+  .opt input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+    border:solid #0a0a0a;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .opt b{font:600 13.5px/1.4 var(--sans);color:var(--ink)}
+  .opt small{grid-column:2;font-size:12px;line-height:1.5;color:var(--muted)}
+
+  .sub{font:500 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
     appearance:none;border:1px solid var(--accent);background:var(--accent);color:#0a0a0a;
     border-radius:12px;padding:15px 22px;font:600 15px/1 var(--sans);text-decoration:none;cursor:pointer;
@@ -113,16 +135,15 @@
   .btn[disabled]{opacity:.5;pointer-events:none}
   .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2);font-weight:500}
   .btn.ghost:hover{border-color:var(--ink);background:transparent}
+  .btn.small{padding:12px 16px;font-size:13.5px}
   .actions{display:grid;gap:10px;margin-top:16px}
 
-  /* progress */
   .bar{height:6px;border-radius:99px;background:rgba(242,239,233,.12);overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
   .status{margin:12px 0 0;font:12px/1.6 var(--mono);color:var(--ink-2);word-break:break-word}
   .prog{display:none}
   .prog.show{display:block}
 
-  /* result */
   .result{display:none}
   .result.show{display:block}
   .big{font:600 clamp(26px,7vw,34px)/1.1 var(--serif);margin:0 0 4px;letter-spacing:-.01em}
@@ -130,7 +151,7 @@
   .verdict{margin:8px 0 16px;font-size:14px;line-height:1.6;color:var(--ink-2)}
   .verdict.ok{color:var(--ok)}
   .verdict.miss{color:var(--warn)}
-  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px 10px;margin:0 0 18px}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:14px 10px;margin:0 0 18px}
   .stat div{display:flex;flex-direction:column;gap:4px;min-width:0}
   .stat span{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .stat b{font:600 14px/1.2 var(--mono);color:var(--ink-2)}
@@ -138,9 +159,23 @@
   .outwrap{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .outwrap img{width:100%;height:auto;max-height:420px;object-fit:contain;object-position:top}
 
+  .textcheck{margin:14px 0 0;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--bg-2);
+    font:12.5px/1.55 var(--mono);color:var(--ink-2)}
+  .textcheck.ok{border-color:rgba(127,214,166,.4);color:var(--ok)}
+  .textcheck.warn{border-color:rgba(255,212,121,.4);color:var(--warn)}
+  .textcheck b{color:var(--ink)}
+
   .err{display:none;margin:0 0 4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,155,138,.45);
     background:rgba(255,155,138,.08);color:var(--bad);font-size:13.5px;line-height:1.55}
   .err.show{display:block}
+
+  details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  details.more summary{cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);list-style:none}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::after{content:" +";color:var(--accent)}
+  details.more[open] summary::after{content:" -"}
+  details.more p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  details.more .field{margin-top:12px}
 
   .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
     font:11.5px/1.7 var(--mono);color:var(--muted);letter-spacing:.04em}
@@ -168,9 +203,8 @@
 
   <header class="head">
     <p class="eyebrow">Browser tool · nothing uploaded</p>
-    <h1>PDF size reducer</h1>
-    <p class="lede">Set the size your form needs and download the compressed PDF. Everything happens <b>inside your browser</b> - the file never leaves your device.</p>
-    <p class="lede-hi">PDF ka size KB ya MB me kam karo - form ki limit ke andar, bina kisi app ke.</p>
+    <h1>PDF compressor</h1>
+    <p class="lede">PDF chhota karo, text select rehne do. Target size do, photos re-encode hoti hain, words waise hi rehte hain.</p>
   </header>
 
   <main>
@@ -190,12 +224,37 @@
           <p class="mt" id="fileMeta">…</p>
         </div>
       </div>
-      <p class="hint" id="pickHint">Scanned forms, marksheets aur certificates ke liye. Password wali PDF pehle unlock karni hogi.</p>
+      <p class="hint" id="pickHint">Password wali PDF pehle unlock karni hogi.</p>
     </section>
 
     <section class="panel">
-      <h2><span>02</span> Target size</h2>
-      <div class="grid2">
+      <h2><span>02</span> Compression level</h2>
+      <div class="levels" id="levels" role="radiogroup" aria-label="Compression level">
+        <button class="lv" type="button" role="radio" aria-checked="false" data-level="best">
+          <span class="lv-name">Best quality</span>
+          <span class="lv-tag">Text rehta hai</span>
+          <span class="lv-sub">Photos 300 PPI tak. Bada file, page bilkul waisa.</span>
+        </button>
+        <button class="lv" type="button" role="radio" aria-checked="true" data-level="rec">
+          <span class="lv-name">Recommended <em>Default</em></span>
+          <span class="lv-tag">Text rehta hai</span>
+          <span class="lv-sub">Photos 150 PPI tak. Screen par saaf, size aadha.</span>
+        </button>
+        <button class="lv" type="button" role="radio" aria-checked="false" data-level="small">
+          <span class="lv-name">Smallest</span>
+          <span class="lv-tag">Text rehta hai</span>
+          <span class="lv-sub">Photos 110 PPI tak. Sabse chhota text-wala version.</span>
+        </button>
+      </div>
+      <p class="hint" id="levelHint">Teenon levels text ko chhoote nahi. Farak sirf photos me hai.</p>
+
+      <p class="sub">Target size</p>
+      <label class="opt" for="useTarget" style="border-top:0;padding-top:0">
+        <input type="checkbox" id="useTarget" checked>
+        <b>Exact size chahiye (portal ki limit)</b>
+        <small>Nahi mila to sabse chhota text-wala version milega, aur hum bata denge.</small>
+      </label>
+      <div class="grid2" id="targetBox" style="margin-top:12px">
         <div class="field">
           <label for="targetNum">Maximum size</label>
           <input id="targetNum" type="number" inputmode="numeric" min="10" step="1" value="200">
@@ -208,24 +267,65 @@
           </select>
         </div>
       </div>
-      <ul class="chips" id="chips" style="list-style:none;padding:0">
-        <li><button class="chip" type="button" data-kb="50">50 KB</button></li>
+      <ul class="chips" id="chips">
         <li><button class="chip" type="button" data-kb="100">100 KB</button></li>
         <li><button class="chip" type="button" data-kb="200" aria-pressed="true">200 KB</button></li>
+        <li><button class="chip" type="button" data-kb="300">300 KB</button></li>
         <li><button class="chip" type="button" data-kb="500">500 KB</button></li>
         <li><button class="chip" type="button" data-kb="1024">1 MB</button></li>
         <li><button class="chip" type="button" data-kb="2048">2 MB</button></li>
       </ul>
-      <div class="field" style="margin-top:16px">
-        <label for="level">Quality · क्वालिटी</label>
-        <select id="level">
-          <option value="balanced" selected>Balanced · text saaf, size achha</option>
-          <option value="sharp">Sharp text · thoda bada file</option>
-          <option value="small">Smallest · bahut chhota</option>
-        </select>
+
+      <p class="sub">Options</p>
+      <div class="opts">
+        <label class="opt" for="optTrim">
+          <input type="checkbox" id="optTrim" checked>
+          <b>Bade photos ko trim karo</b>
+          <small>Page par jitni jagah dikhti hai, usse zyada pixels hote hain. Extra pixels hata dete hain.</small>
+        </label>
+        <label class="opt" for="optGray">
+          <input type="checkbox" id="optGray">
+          <b>Images ko grayscale karo</b>
+          <small>Takriban 1/3 bachat. Colour certificate ke liye ise off rakho.</small>
+        </label>
+        <label class="opt" for="optMeta">
+          <input type="checkbox" id="optMeta" checked>
+          <b>Metadata aur thumbnails hatao</b>
+          <small>Author, software, history, previews. Kabhi dikhte nahi.</small>
+        </label>
+        <label class="opt" for="optOcr">
+          <input type="checkbox" id="optOcr">
+          <b>Chhupa OCR text hatao</b>
+          <small>Scan ke andar ki invisible text layer. Hataane par scan searchable nahi rahega.</small>
+        </label>
+        <label class="opt" for="optFonts">
+          <input type="checkbox" id="optFonts">
+          <b>Embedded fonts hatao</b>
+          <small>Text wali PDF me sabse badi bachat. Text select rahega, font badal sakta hai.</small>
+        </label>
+        <label class="opt" for="optPages">
+          <input type="checkbox" id="optPages">
+          <b>Bahut bade pages chhote karo</b>
+          <small>A4 se kaafi bade pages A4 naap par aa jate hain.</small>
+        </label>
       </div>
-      <p class="hint" id="levelHint">Balanced sabke liye theek hai. Target tak pahunchne ke liye quality khud adjust hoti hai.</p>
-      <div style="margin-top:16px">
+
+      <details class="more">
+        <summary>Advanced</summary>
+        <div class="field">
+          <label for="ppiCap">Image resolution</label>
+          <select id="ppiCap">
+            <option value="auto" selected>Auto (level ke hisaab se)</option>
+            <option value="300">300 PPI · print quality</option>
+            <option value="150">150 PPI · screen par saaf</option>
+            <option value="96">96 PPI · bahut chhota</option>
+            <option value="72">72 PPI · minimum</option>
+          </select>
+        </div>
+        <p>72 PPI se neeche scan ka text padhna mushkil ho jata hai, isliye tool usse neeche nahi jata.</p>
+      </details>
+
+      <div style="margin-top:18px">
         <button class="btn" id="go" type="button" disabled>Compress PDF · साइज़ कम करें</button>
       </div>
     </section>
@@ -244,15 +344,27 @@
         <div><span>Pehle</span><b id="sizeBefore">…</b></div>
         <div><span>Ab</span><b id="sizeNow">…</b></div>
         <div><span>Kam</span><b class="good" id="sizeSaved">…</b></div>
+        <div><span>Pages</span><b id="pageCount">…</b></div>
       </div>
       <div class="actions">
         <a class="btn" id="download" href="#" download>Download PDF · डाउनलोड करें</a>
         <button class="btn ghost" id="again" type="button">Naya target · नया साइज़</button>
       </div>
       <p class="hint" id="methodNote"></p>
+      <div class="textcheck" id="textCheck" hidden></div>
+      <div id="escalateBox" hidden style="margin-top:14px">
+        <button class="btn ghost small" id="escalate" type="button">Aur chhota karo (pages image banenge)</button>
+        <p class="hint warn">Isme text select nahi rahega. Sirf tab jab portal ka size bahut zaroori ho.</p>
+      </div>
       <div class="outwrap"><img id="prevImg" alt="Compressed PDF ka pehla page"></div>
       <p class="hint">Pehla page ka preview · पहला पेज</p>
     </section>
+
+    <details class="more" style="margin-top:22px">
+      <summary>Andar kya hota hai (imaandari se)</summary>
+      <p>Text, fonts aur vector bilkul waise rehte hain, isliye select, copy aur search chalta rehta hai. Bachat photos re-encode karne, extra pixels trim karne, grayscale, metadata aur thumbnails hatane, chhupa OCR text hatane, embedded fonts hatane aur bade pages chhote karne se aati hai.</p>
+      <p><b>Browser me nahi hota:</b> JPEG2000 (JPX) aur CCITT fax images dobara encode nahi hotin, wo waise hi rehti hain. Password wali PDF aur tooti PDF support nahi. Koi file server par nahi jati.</p>
+    </details>
 
     <p class="foot">
       No server, no upload, no sign-up. The PDF is processed by your browser and thrown away when you close the tab.<br>
@@ -277,11 +389,16 @@
   };
   var WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
 
-  var PRESETS = {
-    sharp:    { dpi: 200, q: 0.86, minQ: 0.62, minDpi: 150 },
-    balanced: { dpi: 150, q: 0.80, minQ: 0.34, minDpi: 90  },
-    small:    { dpi: 120, q: 0.70, minQ: 0.26, minDpi: 72  }
+  /* Photos are the only thing that gives. These are the resolution and quality
+     ranges the target search moves between. */
+  var LEVELS = {
+    best: { ppi: 300, q: 0.92, minPpi: 110, minQ: 0.60 },
+    rec:  { ppi: 150, q: 0.80, minPpi: 72,  minQ: 0.35 },
+    small:{ ppi: 110, q: 0.64, minPpi: 72,  minQ: 0.28 }
   };
+
+  var A4_LONG = 842;          /* points */
+  var MAX_RASTER_PAGES = 60;
 
   var el = {
     drop: document.getElementById("drop"),
@@ -289,10 +406,20 @@
     fileInfo: document.getElementById("fileInfo"),
     fileName: document.getElementById("fileName"),
     fileMeta: document.getElementById("fileMeta"),
+    levels: document.getElementById("levels"),
+    levelHint: document.getElementById("levelHint"),
+    useTarget: document.getElementById("useTarget"),
+    targetBox: document.getElementById("targetBox"),
     targetNum: document.getElementById("targetNum"),
     targetUnit: document.getElementById("targetUnit"),
     chips: document.getElementById("chips"),
-    level: document.getElementById("level"),
+    optTrim: document.getElementById("optTrim"),
+    optGray: document.getElementById("optGray"),
+    optMeta: document.getElementById("optMeta"),
+    optOcr: document.getElementById("optOcr"),
+    optFonts: document.getElementById("optFonts"),
+    optPages: document.getElementById("optPages"),
+    ppiCap: document.getElementById("ppiCap"),
     go: document.getElementById("go"),
     prog: document.getElementById("prog"),
     bar: document.getElementById("barFill"),
@@ -303,14 +430,21 @@
     sizeAfter: document.getElementById("sizeAfter"),
     sizeNow: document.getElementById("sizeNow"),
     sizeSaved: document.getElementById("sizeSaved"),
+    pageCount: document.getElementById("pageCount"),
     download: document.getElementById("download"),
     again: document.getElementById("again"),
     methodNote: document.getElementById("methodNote"),
+    textCheck: document.getElementById("textCheck"),
+    escalateBox: document.getElementById("escalateBox"),
+    escalate: document.getElementById("escalate"),
     prevImg: document.getElementById("prevImg"),
     err: document.getElementById("err")
   };
 
-  var state = { file: null, bytes: null, pages: 0, running: false, outUrl: null };
+  var state = {
+    file: null, bytes: null, pages: 0, running: false, outUrl: null,
+    level: "rec", best: null, raster: false, lastOut: null, done: false
+  };
 
   /* ---------- helpers ---------- */
 
@@ -320,40 +454,40 @@
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
     return (bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 2 : 1) + " MB";
   }
-
-  function showErr(msg){
-    el.err.textContent = msg;
-    el.err.classList.add("show");
-  }
-  function clearErr(){
-    el.err.textContent = "";
-    el.err.classList.remove("show");
-  }
-
+  function showErr(msg){ el.err.textContent = msg; el.err.classList.add("show"); }
+  function clearErr(){ el.err.textContent = ""; el.err.classList.remove("show"); }
   function setStatus(txt, pct){
     el.status.textContent = txt;
     if (typeof pct === "number") el.bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
   }
-
+  function targetOn(){ return el.useTarget.checked; }
   function targetBytes(){
+    if (!targetOn()) return 0;
     var n = parseFloat(el.targetNum.value);
     if (!isFinite(n) || n <= 0) return 0;
     var mult = el.targetUnit.value === "MB" ? 1024 * 1024 : 1024;
     return Math.round(n * mult);
+  }
+  function levelCfg(){
+    var base = LEVELS[state.level] || LEVELS.rec;
+    var cap = el.ppiCap.value;
+    if (cap !== "auto"){
+      var c = parseInt(cap, 10);
+      return { ppi: c, q: base.q, minPpi: Math.min(c, base.minPpi), minQ: base.minQ };
+    }
+    return base;
   }
 
   var loaded = {};
   function loadOne(src){
     return new Promise(function(resolve, reject){
       var s = document.createElement("script");
-      s.src = src;
-      s.async = true;
+      s.src = src; s.async = true;
       s.onload = function(){ resolve(); };
       s.onerror = function(){ reject(new Error("load fail: " + src)); };
       document.head.appendChild(s);
     });
   }
-
   function loadScript(list){
     var key = list[0];
     if (loaded[key]) return loaded[key];
@@ -362,41 +496,35 @@
     }, Promise.reject(new Error("start")));
     return loaded[key];
   }
-
   function ensureLibs(){
-    setStatus("Libraries load ho rahi hain…", 3);
     return Promise.all([loadScript(LIBS.pdflib), loadScript(LIBS.pdfjs)]).then(function(){
-      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions){
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
       }
     }).catch(function(){
       throw new Error("Libraries load nahi hui. Internet check karke page refresh karein.");
     });
   }
-
   function toBlob(canvas, type, quality){
     return new Promise(function(resolve){ canvas.toBlob(resolve, type, quality); });
   }
-
-  function isGrayish(canvas){
-    var w = Math.min(180, canvas.width);
-    if (w < 4) return false;
-    var h = Math.max(1, Math.round(canvas.height * (w / canvas.width)));
+  function canvasOf(w, h){
     var c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    var ctx = c.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(canvas, 0, 0, w, h);
-    var d = ctx.getImageData(0, 0, w, h).data;
-    var sat = 0, n = 0;
-    for (var i = 0; i < d.length; i += 4){
-      var r = d[i], g = d[i+1], b = d[i+2];
-      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      if (mx > 20 && mx < 248){ sat += (mx - mn) / mx; n++; }
-    }
-    return n > 40 ? (sat / n) < 0.10 : false;
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
   }
-
-  function toGray(canvas){
+  function drawWhite(w, h, src, sw, sh){
+    var c = canvasOf(w, h);
+    var ctx = c.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (src) ctx.drawImage(src, 0, 0, sw || c.width, sh || c.height);
+    return c;
+  }
+  function toGrayCanvas(canvas){
     var ctx = canvas.getContext("2d", { willReadFrequently: true });
     var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     var d = img.data;
@@ -405,13 +533,32 @@
       d[i] = v; d[i+1] = v; d[i+2] = v;
     }
     ctx.putImageData(img, 0, 0);
+    return canvas;
+  }
+  function isGrayish(canvas){
+    var w = Math.min(200, canvas.width);
+    if (w < 4) return false;
+    var h = Math.max(1, Math.round(canvas.height * (w / canvas.width)));
+    var c = canvasOf(w, h);
+    var ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, w, h);
+    var d = ctx.getImageData(0, 0, w, h).data;
+    var sat = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4){
+      var mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]);
+      if (mx > 20 && mx < 248){ sat += (mx - mn) / mx; n++; }
+    }
+    return n > 40 ? (sat / n) < 0.08 : false;
   }
 
-  /* ---------- file handling ---------- */
+  /* ---------- file ---------- */
 
   function readFile(file){
     if (!file) return;
     clearErr();
+    el.result.classList.remove("show");
+    el.escalateBox.hidden = true;
+    state.done = false;
     var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
     if (!isPdf){ showErr("Sirf PDF file chunein. · कृपया PDF फ़ाइल चुनें।"); return; }
     if (file.size > 100 * 1024 * 1024){ showErr("File 100 MB se badi hai. Chhoti PDF chunein."); return; }
@@ -420,7 +567,6 @@
     el.fileMeta.textContent = fmt(file.size) + " · pages count ho rahe hain…";
     el.fileInfo.classList.add("show");
     el.go.disabled = true;
-    el.result.classList.remove("show");
 
     file.arrayBuffer().then(function(buf){
       state.bytes = new Uint8Array(buf);
@@ -432,7 +578,7 @@
       el.fileMeta.textContent = fmt(file.size) + " · " + doc.numPages + " page" + (doc.numPages > 1 ? "s" : "");
       el.go.disabled = false;
       doc.destroy();
-    }).catch(function(e){
+    }).catch(function(){
       el.fileMeta.textContent = fmt(file.size);
       showErr("PDF khul nahi rahi. Ho sakta hai password laga ho ya file kharab ho. · पासवर्ड वाली PDF सपोर्ट नहीं है।");
       el.go.disabled = false;
@@ -440,7 +586,6 @@
   }
 
   el.input.addEventListener("change", function(){ readFile(el.input.files[0]); });
-
   ["dragenter","dragover"].forEach(function(ev){
     el.drop.addEventListener(ev, function(e){ e.preventDefault(); el.drop.classList.add("on"); });
   });
@@ -452,10 +597,25 @@
     if (f) readFile(f);
   });
 
+  el.levels.addEventListener("click", function(e){
+    var b = e.target.closest(".lv");
+    if (!b) return;
+    state.level = b.getAttribute("data-level");
+    Array.prototype.forEach.call(el.levels.querySelectorAll(".lv"), function(c){
+      c.setAttribute("aria-checked", c === b ? "true" : "false");
+    });
+    el.levelHint.textContent = state.level === "best"
+      ? "Sabse saaf photos, sabse kam bachat. Jab quality se samjhauta nahi ho sakta."
+      : state.level === "small"
+      ? "Sabse chhota text-wala version. Scan bahut bada ho to bhi yahan tak aa jata hai."
+      : "Zyadatar PDFs ke liye yahi theek hai: screen par saaf, size aadha ya usse kam.";
+  });
+
   el.chips.addEventListener("click", function(e){
     var b = e.target.closest(".chip");
     if (!b) return;
     var kb = parseInt(b.getAttribute("data-kb"), 10);
+    if (!el.useTarget.checked){ el.useTarget.checked = true; syncTarget(); }
     if (kb >= 1024 && kb % 1024 === 0){
       el.targetNum.value = kb / 1024;
       el.targetUnit.value = "MB";
@@ -476,51 +636,683 @@
     });
   });
 
-  /* ---------- rendering ---------- */
+  function syncTarget(){
+    var on = el.useTarget.checked;
+    el.targetNum.disabled = !on;
+    el.targetUnit.disabled = !on;
+    el.targetBox.style.opacity = on ? "1" : ".45";
+    Array.prototype.forEach.call(el.chips.querySelectorAll(".chip"), function(c){
+      c.style.opacity = on ? "1" : ".45";
+      c.style.pointerEvents = on ? "auto" : "none";
+    });
+  }
+  el.useTarget.addEventListener("change", syncTarget);
+  syncTarget();
+
+  /* =====================================================================
+     PDF internals. Everything here runs on the file inside this tab.
+     ===================================================================== */
+
+  var P = null;
+
+  function pn(s){ return P.PDFName.of(s); }
+  function refKey(ref){ return ref.objectNumber + "g" + ref.generationNumber; }
+  function nameStr(v){
+    if (!v || typeof v.asString !== "function") return null;
+    var s = v.asString();
+    return s.charAt(0) === "/" ? s.slice(1) : s;
+  }
+  function dictNum(dict, key){
+    var v = dict.get(pn(key));
+    return (v && typeof v.asNumber === "function") ? v.asNumber() : null;
+  }
+  function filterList(dict){
+    var f = dict.get(pn("Filter"));
+    if (!f) return [];
+    if (typeof f.asArray === "function") return f.asArray().map(nameStr).filter(Boolean);
+    var one = nameStr(f);
+    return one ? [one] : [];
+  }
+  function isStream(o){
+    return !!o && !!o.dict && typeof o.getContentsSize === "function";
+  }
+  function bytesToStr(b){
+    var out = "", chunk = 8192;
+    for (var i = 0; i < b.length; i += chunk){
+      out += String.fromCharCode.apply(null, b.subarray(i, Math.min(i + chunk, b.length)));
+    }
+    return out;
+  }
+  function strToBytes(s){
+    var b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
+    return b;
+  }
+
+  function inflate(bytes){
+    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no inflate"));
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+    return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+  }
+
+  function decodeStreamBytes(raw){
+    var filters = filterList(raw.dict);
+    if (!filters.length) return Promise.resolve(raw.contents);
+    if (filters.length === 1 && filters[0] === "FlateDecode") return inflate(raw.contents);
+    return Promise.reject(new Error("filter"));
+  }
+
+  function pageContentString(doc, page){
+    var cur = page.node.get(pn("Contents"));
+    if (!cur) return Promise.resolve("");
+    var refs = (typeof cur.asArray === "function") ? cur.asArray() : [cur];
+    return Promise.all(refs.map(function(r){
+      var s = doc.context.lookup(r);
+      if (!isStream(s)) return "";
+      return decodeStreamBytes(s).then(bytesToStr).catch(function(){ return ""; });
+    })).then(function(parts){ return parts.join("\n"); });
+  }
+
+  function pageXObjectRefs(doc, page){
+    var map = {};
+    var res = null;
+    try { res = page.node.Resources ? page.node.Resources() : null; } catch (e) { res = null; }
+    if (!res) return map;
+    var xo = res.lookup(pn("XObject"));
+    if (!xo || typeof xo.entries !== "function") return map;
+    xo.entries().forEach(function(e){
+      var key = nameStr(e[0]);
+      if (key) map[key] = e[1];
+    });
+    return map;
+  }
+
+  function mul(m, n){
+    return [
+      m[0]*n[0] + m[1]*n[2], m[0]*n[1] + m[1]*n[3],
+      m[2]*n[0] + m[3]*n[2], m[2]*n[1] + m[3]*n[3],
+      m[4]*n[0] + m[5]*n[2] + n[4], m[4]*n[1] + m[5]*n[3] + n[5]
+    ];
+  }
+
+  /* Walk a content stream and record, for every image drawn, the biggest
+     size (in points) it is actually shown at. That is what tells us whether
+     a photo carries more pixels than the page can display. */
+  function scanDisplayedSizes(content, xobjs, out){
+    var ctm = [1,0,0,1,0,0];
+    var stack = [];
+    var operands = [];
+    var i = 0, n = content.length;
+    var WS = /[\s\u0000]/;
+
+    function isDelim(ch){
+      return ch === "/" || ch === "[" || ch === "]" || ch === "<" || ch === ">" ||
+             ch === "(" || ch === ")" || ch === "%" || ch === "{" || ch === "}";
+    }
+    function record(name){
+      var ref = xobjs[name];
+      if (!ref) return;
+      var w = Math.sqrt(ctm[0]*ctm[0] + ctm[1]*ctm[1]);
+      var h = Math.sqrt(ctm[2]*ctm[2] + ctm[3]*ctm[3]);
+      var key = refKey(ref);
+      var cur = out[key];
+      if (!cur || w * h > cur.w * cur.h) out[key] = { w: w, h: h };
+    }
+
+    while (i < n){
+      var ch = content[i];
+      if (WS.test(ch)){ i++; continue; }
+      if (ch === "%"){ while (i < n && content[i] !== "\n" && content[i] !== "\r") i++; continue; }
+      if (ch === "("){
+        var depth = 1, j = i + 1;
+        while (j < n && depth > 0){
+          if (content[j] === "\\"){ j += 2; continue; }
+          if (content[j] === "(") depth++;
+          else if (content[j] === ")") depth--;
+          j++;
+        }
+        operands.push({ t: "s" });
+        i = j;
+        continue;
+      }
+      if (ch === "<" && content[i+1] === "<"){ i += 2; operands.push({ t: "d" }); continue; }
+      if (ch === ">" && content[i+1] === ">"){ i += 2; operands.push({ t: "d" }); continue; }
+      if (ch === "<"){ while (i < n && content[i] !== ">") i++; i++; operands.push({ t: "s" }); continue; }
+      if (ch === "[" || ch === "]" || ch === "{" || ch === "}"){ i++; continue; }
+      if (isDelim(ch)){ /* handled above, defensive */ }
+
+      var j2 = i;
+      while (j2 < n && !WS.test(content[j2]) && !isDelim(content[j2])) j2++;
+      if (j2 === i) { i++; continue; }
+      var tok = content.slice(i, j2);
+      i = j2;
+
+      var first = tok.charAt(0);
+      if (first === "/"){ operands.push({ t: "n", v: tok.slice(1) }); continue; }
+      if ((first >= "0" && first <= "9") || first === "-" || first === "+" || first === "."){
+        operands.push({ t: "x", v: parseFloat(tok) });
+        continue;
+      }
+
+      /* an operator */
+      if (tok === "q"){ stack.push(ctm.slice()); }
+      else if (tok === "Q"){ if (stack.length) ctm = stack.pop(); }
+      else if (tok === "cm"){
+        var nums = operands.filter(function(o){ return o.t === "x"; }).slice(-6);
+        if (nums.length === 6){
+          ctm = mul([nums[0].v, nums[1].v, nums[2].v, nums[3].v, nums[4].v, nums[5].v], ctm);
+        }
+      } else if (tok === "Do"){
+        var names = operands.filter(function(o){ return o.t === "n"; });
+        if (names.length) record(names[names.length - 1].v);
+      } else if (tok === "BI"){
+        var ei = content.indexOf("EI", i);
+        i = ei < 0 ? n : ei + 2;
+      }
+      operands = [];
+    }
+  }
+
+  function collectImages(doc){
+    var out = [];
+    doc.context.enumerateIndirectObjects().forEach(function(pair){
+      var ref = pair[0], obj = pair[1];
+      if (!isStream(obj)) return;
+      var d = obj.dict;
+      if (nameStr(d.get(pn("Subtype"))) !== "Image") return;
+      var w = dictNum(d, "Width"), h = dictNum(d, "Height");
+      if (!w || !h) return;
+      var filters = filterList(d);
+      var bpc = dictNum(d, "BitsPerComponent");
+      out.push({
+        ref: ref, key: refKey(ref), dict: d, filters: filters,
+        w: w, h: h, bpc: bpc || 8, comps: colorsOf(doc, d),
+        masked: !!d.get(pn("SMask")) || !!d.get(pn("Mask")) || !!d.get(pn("ImageMask")),
+        bytes: obj.contents
+      });
+    });
+    return out;
+  }
+
+  /* Color spaces are often indirect (a reference to an array, or an ICCBased
+     stream), so resolve before deciding how many channels a picture has. */
+  function colorsOf(doc, dict){
+    var cs = dict.get(pn("ColorSpace"));
+    if (!cs) return 0;
+    if (cs.objectNumber !== undefined) cs = doc.context.lookup(cs);
+    if (!cs) return 0;
+    if (typeof cs.asArray === "function"){
+      var arr = cs.asArray();
+      var head = nameStr(arr[0]);
+      if (head === "ICCBased"){
+        var st = arr[1];
+        if (st && st.objectNumber !== undefined) st = doc.context.lookup(st);
+        var n = st && st.dict ? dictNum(st.dict, "N") : null;
+        return n === 1 ? 1 : (n === 3 ? 3 : 0);
+      }
+      if (head === "CalRGB") return 3;
+      if (head === "CalGray") return 1;
+      return 0;
+    }
+    var nm = nameStr(cs);
+    if (nm === "DeviceGray" || nm === "CalGray") return 1;
+    if (nm === "DeviceRGB" || nm === "CalRGB") return 3;
+    return 0;
+  }
+
+  function decodeParms(rec){
+    var p = rec.dict.get(pn("DecodeParms"));
+    if (!p) return null;
+    if (typeof p.asArray === "function"){
+      var arr = p.asArray();
+      var last = arr[arr.length - 1];
+      p = last;
+    }
+    if (!p || typeof p.entries !== "function") return null;
+    return {
+      Predictor: dictNum(p, "Predictor") || 1,
+      Colors: dictNum(p, "Colors") || 1,
+      BitsPerComponent: dictNum(p, "BitsPerComponent") || 8,
+      Columns: dictNum(p, "Columns") || 1
+    };
+  }
+
+  function undoPredictor(data, parms, w){
+    if (!parms || !parms.Predictor || parms.Predictor === 1) return data;
+    if (parms.Predictor < 10) return data;
+    var colors = parms.Colors || 1;
+    var bpc = parms.BitsPerComponent || 8;
+    if (bpc !== 8) return data;
+    var columns = parms.Columns || w;
+    var bpp = Math.max(1, colors);
+    var rowLen = columns * colors;
+    var rows = Math.floor(data.length / (rowLen + 1));
+    var out = new Uint8Array(rows * rowLen);
+    var prev = new Uint8Array(rowLen);
+    for (var r = 0; r < rows; r++){
+      var off = r * (rowLen + 1);
+      var ft = data[off];
+      var cur = out.subarray(r * rowLen, (r + 1) * rowLen);
+      cur.set(data.subarray(off + 1, off + 1 + rowLen));
+      for (var i = 0; i < rowLen; i++){
+        var a = i >= bpp ? cur[i - bpp] : 0;
+        var b = prev[i];
+        var c = i >= bpp ? prev[i - bpp] : 0;
+        var v = cur[i];
+        if (ft === 1) v = v + a;
+        else if (ft === 2) v = v + b;
+        else if (ft === 3) v = v + ((a + b) >> 1);
+        else if (ft === 4){
+          var p = a + b - c;
+          var pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+          v = v + ((pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c));
+        }
+        cur[i] = v & 255;
+      }
+      prev = cur;
+    }
+    return out;
+  }
+
+  function samplesToCanvas(data, w, h, comps){
+    if (!w || !h) return null;
+    var need = w * h * comps;
+    if (data.length < need) return null;
+    var c = canvasOf(w, h);
+    var ctx = c.getContext("2d", { alpha: false });
+    var img = ctx.createImageData(w, h);
+    var d = img.data;
+    var i, j;
+    if (comps === 1){
+      for (i = 0, j = 0; i < need; i++, j += 4){
+        d[j] = d[j+1] = d[j+2] = data[i]; d[j+3] = 255;
+      }
+    } else if (comps === 3){
+      for (i = 0, j = 0; i < need; i += 3, j += 4){
+        d[j] = data[i]; d[j+1] = data[i+1]; d[j+2] = data[i+2]; d[j+3] = 255;
+      }
+    } else {
+      return null;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+
+  /* One decoded picture, cached for the whole run so the target search does
+     not decode the same photo five times. */
+  function decodeImage(rec){
+    var filters = rec.filters;
+    var comps = rec.comps;
+    var only = filters.length === 1 ? filters[0] : (filters.length === 0 ? "" : null);
+
+    if (only === "DCTDecode"){
+      if (comps !== 1 && comps !== 3) return Promise.reject(new Error("cmyk"));
+      var blob = new Blob([rec.bytes], { type: "image/jpeg" });
+      return createImageBitmap(blob).then(function(bm){
+        return { src: bm, w: bm.width, h: bm.height, close: function(){ try { bm.close(); } catch (e) {} } };
+      });
+    }
+    if (only === "JPXDecode" || only === "CCITTFaxDecode" || only === "LZWDecode" || only === "RunLengthDecode"){
+      return Promise.reject(new Error("unsupported filter"));
+    }
+    if (comps === 0 || comps === 4) return Promise.reject(new Error("unsupported colorspace"));
+    if (rec.bpc !== 8) return Promise.reject(new Error("bit depth"));
+    var raw;
+    if (only === "" || only === "FlateDecode"){
+      raw = only === "" ? Promise.resolve(rec.bytes) : inflate(rec.bytes);
+    } else {
+      return Promise.reject(new Error("unsupported filter"));
+    }
+    return raw.then(function(data){
+      var parms = decodeParms(rec);
+      var px = undoPredictor(data, parms, rec.w);
+      var canvas = samplesToCanvas(px, rec.w, rec.h, comps);
+      if (!canvas) throw new Error("pixels");
+      return { src: canvas, w: rec.w, h: rec.h };
+    });
+  }
+
+  function encodeImage(dec, tw, th, quality, gray){
+    var canvas = drawWhite(tw, th, dec.src, dec.w, dec.h);
+    if (gray) toGrayCanvas(canvas);
+    return toBlob(canvas, "image/jpeg", quality).then(function(blob){
+      if (!blob) throw new Error("encode");
+      return blob.arrayBuffer();
+    }).then(function(ab){ return new Uint8Array(ab); });
+  }
+
+  function setImageStream(doc, rec, bytes, w, h){
+    var d = rec.dict;
+    d.set(pn("Filter"), pn("DCTDecode"));
+    d.delete(pn("DecodeParms"));
+    d.delete(pn("Decode"));
+    d.set(pn("Width"), P.PDFNumber.of(w));
+    d.set(pn("Height"), P.PDFNumber.of(h));
+    d.set(pn("ColorSpace"), pn("DeviceRGB"));
+    d.set(pn("BitsPerComponent"), P.PDFNumber.of(8));
+    doc.context.assign(rec.ref, P.PDFRawStream.of(d, bytes));
+  }
+
+  /* Hidden OCR text: whole BT..ET blocks that draw in text render mode 3
+     (invisible) are dropped. Nothing visible changes. */
+  function stripInvisibleText(content){
+    var res = "", pos = 0, removed = 0, guard = 0;
+    while (guard++ < 200000){
+      var bt = content.indexOf("BT", pos);
+      if (bt < 0) break;
+      var before = content.charAt(bt - 1), after = content.charAt(bt + 2);
+      if (/[A-Za-z0-9]/.test(before) || /[A-Za-z0-9]/.test(after)){
+        res += content.slice(pos, bt + 2); pos = bt + 2; continue;
+      }
+      var et = content.indexOf("ET", bt + 2);
+      if (et < 0) break;
+      var block = content.slice(bt, et + 2);
+      if (/(^|[^0-9.])3\s+Tr\b/.test(block)){
+        res += content.slice(pos, bt);
+        removed++;
+      } else {
+        res += content.slice(pos, et + 2);
+      }
+      pos = et + 2;
+    }
+    res += content.slice(pos);
+    return { text: res, removed: removed };
+  }
+
+  function rewritePages(doc, opts){
+    var pages = doc.getPages();
+    var ocrRemoved = 0, scaled = 0;
+    var chain = Promise.resolve();
+    pages.forEach(function(page){
+      chain = chain.then(function(){
+        if (!opts.ocr && !opts.pages) return;
+        return pageContentString(doc, page).then(function(str){
+          var body = str, changed = false;
+          if (opts.ocr && body){
+            var r = stripInvisibleText(body);
+            if (r.removed){ body = r.text; ocrRemoved += r.removed; changed = true; }
+          }
+          var pre = "", post = "";
+          if (opts.pages){
+            var mb = page.getMediaBox();
+            var longest = Math.max(mb.width, mb.height);
+            if (longest > A4_LONG * 1.35){
+              var s = A4_LONG / longest;
+              page.setMediaBox(mb.x, mb.y, mb.width * s, mb.height * s);
+              try { page.setCropBox(mb.x, mb.y, mb.width * s, mb.height * s); } catch (e) {}
+              pre = "q " + s.toFixed(6) + " 0 0 " + s.toFixed(6) + " 0 0 cm\n";
+              post = "\nQ";
+              scaled++; changed = true;
+            }
+          }
+          if (!changed) return;
+          var ctx = doc.context;
+          page.node.set(pn("Contents"), ctx.register(ctx.stream(pre + body + post)));
+        });
+      });
+    });
+    return chain.then(function(){ return { ocr: ocrRemoved, scaled: scaled }; });
+  }
+
+  function stripMetadata(doc){
+    try { doc.catalog.delete(pn("Metadata")); } catch (e) {}
+    try { doc.catalog.delete(pn("PieceInfo")); } catch (e) {}
+    doc.getPages().forEach(function(p){
+      try { p.node.delete(pn("Thumb")); } catch (e) {}
+      try { p.node.delete(pn("PieceInfo")); } catch (e) {}
+    });
+    var ti = doc.context.trailerInfo;
+    if (ti && ti.Info){
+      try { doc.context.delete(ti.Info); } catch (e) {}
+      ti.Info = undefined;
+    }
+  }
+
+  function stripFonts(doc){
+    var removed = 0;
+    doc.context.enumerateIndirectObjects().forEach(function(pair){
+      var o = pair[1];
+      if (!isStream(o)) return;
+      if (nameStr(o.dict.get(pn("Type"))) !== "FontDescriptor") return;
+      ["FontFile", "FontFile2", "FontFile3"].forEach(function(k){
+        if (o.dict.get(pn(k))){ o.dict.delete(pn(k)); removed++; }
+      });
+    });
+    return removed;
+  }
+
+  /* Anything the new file no longer points at gets dropped, so old versions
+     of images and removed fonts do not ride along in the output. */
+  function collectGarbage(ctx){
+    var seen = {};
+    var stack = [];
+    var ti = ctx.trailerInfo || {};
+    if (ti.Root) stack.push(ti.Root);
+    if (ti.Info) stack.push(ti.Info);
+    var guard = 0;
+    while (stack.length && guard++ < 400000){
+      var v = stack.pop();
+      if (!v) continue;
+      if (v.objectNumber !== undefined && v.generationNumber !== undefined){
+        var k = refKey(v);
+        if (seen[k]) continue;
+        seen[k] = 1;
+        var obj = null;
+        try { obj = ctx.lookup(v); } catch (e) { obj = null; }
+        if (obj) stack.push(obj);
+        continue;
+      }
+      if (isStream(v)){ stack.push(v.dict); continue; }
+      if (typeof v.entries === "function"){
+        v.entries().forEach(function(e){ stack.push(e[1]); });
+        continue;
+      }
+      if (typeof v.asArray === "function"){
+        v.asArray().forEach(function(x){ stack.push(x); });
+        continue;
+      }
+    }
+    var all = ctx.enumerateIndirectObjects().slice();
+    for (var i = 0; i < all.length; i++){
+      if (!seen[refKey(all[i][0])]){
+        try { ctx.delete(all[i][0]); } catch (e) {}
+      }
+    }
+  }
+
+  function decodeable(rec){
+    if (rec.masked) return false;
+    var f = rec.filters;
+    if (f.length === 1 && f[0] === "DCTDecode") return rec.comps === 1 || rec.comps === 3;
+    if (f.length === 0 || (f.length === 1 && f[0] === "FlateDecode")){
+      if (rec.comps !== 1 && rec.comps !== 3) return false;
+      return rec.bpc === 8;
+    }
+    return false;
+  }
+
+  function getDecoded(rec, cache){
+    if (cache.decoded[rec.key]) return Promise.resolve(cache.decoded[rec.key]);
+    return decodeImage(rec).then(function(dec){
+      cache.decoded[rec.key] = dec;
+      cache.pixels = (cache.pixels || 0) + dec.w * dec.h;
+      if (cache.pixels > 90000000){
+        var keys = Object.keys(cache.decoded);
+        for (var i = 0; i < keys.length; i++){
+          if (keys[i] === rec.key) continue;
+          var d = cache.decoded[keys[i]];
+          try { if (d.close) d.close(); } catch (e) {}
+          delete cache.decoded[keys[i]];
+        }
+        cache.pixels = rec.w * rec.h;
+      }
+      return dec;
+    });
+  }
+
+  function computeDisplay(doc, cache){
+    if (cache.displayReady) return Promise.resolve();
+    var pages = doc.getPages();
+    var chain = Promise.resolve();
+    pages.forEach(function(page){
+      chain = chain.then(function(){
+        return pageContentString(doc, page).then(function(str){
+          if (!str) return;
+          try { scanDisplayedSizes(str, pageXObjectRefs(doc, page), cache.display); } catch (e) {}
+        });
+      });
+    });
+    return chain.then(function(){ cache.displayReady = true; });
+  }
+
+  function encodeImages(doc, images, params, opts, cache, onProgress){
+    var stats = { total: images.length, encoded: 0, trimmed: 0, gray: 0, skipped: 0 };
+    if (!params) return Promise.resolve(stats);
+    var chain = Promise.resolve();
+    var done = 0;
+    images.forEach(function(rec){
+      chain = chain.then(function(){
+        done++;
+        if (onProgress) onProgress(done, images.length);
+        if (!decodeable(rec)){ stats.skipped++; return; }
+        var disp = cache.display[rec.key] || cache.pageFallback;
+        var tw = rec.w, th = rec.h;
+        if (opts.trim && disp && disp.w > 0 && disp.h > 0){
+          var maxW = Math.round((disp.w / 72) * params.ppi);
+          var maxH = Math.round((disp.h / 72) * params.ppi);
+          var scale = Math.min(1, Math.min(maxW / rec.w, maxH / rec.h));
+          if (scale < 0.94){
+            tw = Math.max(16, Math.round(rec.w * scale));
+            th = Math.max(16, Math.round(rec.h * scale));
+          }
+        }
+        return getDecoded(rec, cache).then(function(dec){
+          var gray = opts.gray;
+          if (!gray){
+            if (rec._gray === undefined) rec._gray = isGrayish(dec.src);
+            gray = rec._gray;
+          }
+          return encodeImage(dec, tw, th, params.q, gray).then(function(bytes){
+            if (!bytes || bytes.length >= rec.bytes.length * 0.98){ stats.skipped++; return; }
+            setImageStream(doc, rec, bytes, tw, th);
+            stats.encoded++;
+            if (tw < rec.w || th < rec.h) stats.trimmed++;
+            if (gray) stats.gray++;
+          });
+        }).catch(function(){ stats.skipped++; });
+      });
+    });
+    return chain.then(function(){ return stats; });
+  }
+
+  /* One full build. params null means "touch no image at all", which gives
+     the smallest version that still has every word selectable. */
+  function buildPass(origBytes, params, opts, cache, onProgress){
+    return P.PDFDocument.load(origBytes, { updateMetadata: false }).then(function(doc){
+      var images = collectImages(doc);
+      cache.pageFallback = cache.pageFallback || { w: 612, h: 792 };
+      return computeDisplay(doc, cache).then(function(){
+        return encodeImages(doc, images, params, opts, cache, onProgress);
+      }).then(function(stats){
+        if (opts.meta) stripMetadata(doc);
+        var fonts = opts.fonts ? stripFonts(doc) : 0;
+        return rewritePages(doc, opts).then(function(pageStats){
+          collectGarbage(doc.context);
+          return doc.save({ useObjectStreams: true, addDefaultPage: false }).then(function(bytes){
+            return {
+              bytes: bytes,
+              stats: { img: stats, fonts: fonts, ocr: pageStats.ocr, scaled: pageStats.scaled }
+            };
+          });
+        });
+      });
+    });
+  }
+
+  /* ---------- the target search, text preserved ---------- */
+
+  /* Quality gives way first, resolution only after that: text on a scan stays
+     readable longer that way than dropping both at once. */
+  function paramsAt(cfg, t){
+    var tq = Math.min(1, t / 0.6);
+    var tp = Math.max(0, (t - 0.6) / 0.4);
+    return {
+      ppi: Math.round(cfg.ppi - tp * (cfg.ppi - cfg.minPpi)),
+      q: cfg.q - tq * (cfg.q - cfg.minQ)
+    };
+  }
+
+  function textPreservingRun(target, cfg, opts, cache, original){
+    var bestFit = null, smallest = null, floor = null;
+
+    setStatus("File padh rahe hain…", 5);
+    return buildPass(state.bytes, null, opts, cache).then(function(res){
+      floor = res;
+      smallest = { bytes: res.bytes, stats: res.stats, params: null };
+      if (target && res.bytes.length <= target){
+        return { pick: smallest, fit: true, floor: floor };
+      }
+      var maxEvals = 4;
+      var evals = 0;
+
+      function evalAt(t){
+        evals++;
+        var par = paramsAt(cfg, t);
+        return buildPass(state.bytes, par, opts, cache, function(i, n){
+          setStatus("Photos " + i + "/" + n + " · " + par.ppi + " PPI · quality " + Math.round(par.q * 100) + "%", 8 + (84 * ((evals - 1) + i / n) / maxEvals));
+        }).then(function(res2){
+          var rec = { bytes: res2.bytes, stats: res2.stats, params: par };
+          if (res2.bytes.length < smallest.bytes.length) smallest = rec;
+          if (target && res2.bytes.length <= target && (!bestFit || res2.bytes.length > bestFit.bytes.length)) bestFit = rec;
+          return rec;
+        });
+      }
+
+      return evalAt(0).then(function(r0){
+        if (!target) return { pick: r0, fit: false, floor: floor };
+        if (r0.bytes.length <= target) return { pick: r0, fit: true, floor: floor };
+        return evalAt(1).then(function(r1){
+          if (r1.bytes.length > target) return { pick: smallest, fit: false, floor: floor };
+          var lo = 0, hi = 1;
+          function step(){
+            if (evals >= maxEvals || hi - lo < 0.1){
+              return Promise.resolve({ pick: bestFit || smallest, fit: !!bestFit, floor: floor });
+            }
+            var mid = (lo + hi) / 2;
+            return evalAt(mid).then(function(r){
+              if (r.bytes.length <= target) lo = mid; else hi = mid;
+              return step();
+            });
+          }
+          return step();
+        });
+      });
+    }).then(function(out){
+      return finish({
+        bytes: out.pick.bytes, method: "text", stats: out.pick.stats,
+        params: out.pick.params, floor: out.floor
+      }, target, original, out.fit ? "fit" : "floor");
+    });
+  }
+
+  /* ---------- last resort: pages become pictures ---------- */
 
   function renderPage(page, dpi){
-    var scale = dpi / 72;
-    var vp = page.getViewport({ scale: scale });
-    var canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(vp.width));
-    canvas.height = Math.max(1, Math.round(vp.height));
+    var vp = page.getViewport({ scale: dpi / 72 });
+    var canvas = canvasOf(vp.width, vp.height);
     var ctx = canvas.getContext("2d", { alpha: false });
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
-      return { canvas: canvas, vp: vp };
+      return { canvas: canvas, base: page.getViewport({ scale: 1 }) };
     });
   }
 
-  function downscale(master, ratio){
-    var w = Math.max(1, Math.round(master.width * ratio));
-    var h = Math.max(1, Math.round(master.height * ratio));
-    var c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    var ctx = c.getContext("2d", { alpha: false });
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(master, 0, 0, w, h);
-    return c;
-  }
-
-  function buildRaster(pdfDoc, preset, dpi, quality, onProgress, cache){
-    var PDFDocument = window.PDFLib.PDFDocument;
-    var out;
-    return PDFDocument.create().then(function(doc){
-      out = doc;
-      out.setProducer("Shubham Kumar Exam Tools");
-      out.setCreator("PDF Size Reducer (browser)");
-      out.setCreationDate(new Date());
-
+  function buildRaster(pdfDoc, dpi, q, masters, onProgress){
+    return P.PDFDocument.create().then(function(out){
+      out.setProducer("Shubham Kumar exam tools (browser)");
+      out.setCreator("PDF compressor (browser)");
       var chain = Promise.resolve();
-      var masterDpi = preset.dpi;
-      var masters = (cache && cache.use) ? cache.masters : {};
-      var useCache = !!(cache && cache.use);
-      var workingIsMaster = dpi >= masterDpi - 1;
-
       for (var i = 1; i <= pdfDoc.numPages; i++){
         (function(pageNo){
           chain = chain.then(function(){
@@ -529,35 +1321,21 @@
             var base = page.getViewport({ scale: 1 });
             var getMaster = function(){
               if (masters[pageNo]) return Promise.resolve(masters[pageNo]);
-              return renderPage(page, masterDpi).then(function(r){
-                if (useCache) masters[pageNo] = r.canvas;
-                return r.canvas;
-              });
+              return renderPage(page, dpi).then(function(r){ masters[pageNo] = r; return r; });
             };
-
-            return getMaster().then(function(master){
-              var canvas = workingIsMaster ? master : downscale(master, dpi / masterDpi);
-              var isMasterCanvas = workingIsMaster;
-              if (isGrayish(canvas)){
-                // grayscale copy: text crisp rehta hai aur bahut bytes bachte hain
-                var gc = document.createElement("canvas");
-                gc.width = canvas.width; gc.height = canvas.height;
-                var gctx = gc.getContext("2d", { alpha: false, willReadFrequently: true });
-                gctx.fillStyle = "#ffffff";
-                gctx.fillRect(0, 0, gc.width, gc.height);
-                gctx.drawImage(canvas, 0, 0);
-                toGray(gc);
-                canvas = gc;
-                isMasterCanvas = false;
+            return getMaster().then(function(m){
+              var canvas = m.canvas;
+              if (Math.round(m.canvas.width) !== Math.round(base.width * dpi / 72)){
+                var c = drawWhite(base.width * dpi / 72, base.height * dpi / 72, m.canvas, m.canvas.width, m.canvas.height);
+                canvas = c;
               }
-              return toBlob(canvas, "image/jpeg", quality).then(function(blob){
+              return toBlob(canvas, "image/jpeg", q).then(function(blob){
                 if (!blob) throw new Error("Page encode nahi hua");
                 return blob.arrayBuffer();
               }).then(function(ab){
                 return out.embedJpg(ab).then(function(img){
                   var p = out.addPage([base.width, base.height]);
                   p.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
-                  if (!isMasterCanvas && !useCache){ canvas.width = 0; canvas.height = 0; }
                   if (onProgress) onProgress(pageNo, pdfDoc.numPages);
                 });
               });
@@ -565,227 +1343,260 @@
           });
         })(i);
       }
-
-      return chain.then(function(){
-        return out.save({ useObjectStreams: true });
-      });
+      return chain.then(function(){ return out.save({ useObjectStreams: true }); });
     });
   }
 
-  /* ---------- main compress ---------- */
+  function rasterRun(target, cfg, original){
+    var dpi0 = Math.max(96, cfg.ppi), dpi1 = 72;
+    var q0 = Math.min(0.86, cfg.q + 0.1), q1 = 0.40;
+    var pdfDoc = null, masters = {}, bestFit = null, smallest = null;
 
-  function compress(){
-    if (state.running || !state.bytes) return;
-    clearErr();
-    var target = targetBytes();
-    if (!target || target < 10 * 1024){
-      showErr("Target kam se kam 10 KB rakhein. · लक्ष्य साइज़ कम से कम 10 KB रखें।");
-      return;
-    }
-    var preset = PRESETS[el.level.value] || PRESETS.balanced;
-    var original = state.bytes.length;
-
-    if (original <= target){
-      finish({ bytes: state.bytes, method: "original", dpi: 0, quality: 0 }, target, original, "already-small");
-      return;
-    }
-
-    state.running = true;
-    el.go.disabled = true;
-    el.result.classList.remove("show");
-    el.prog.classList.add("show");
-    setStatus("Shuru…", 2);
-
-    var pdfDoc = null;
-    var best = null;          // { bytes, method, dpi, quality }
-    var attempts = 0;
-    var cache = { use: false, masters: {} };
-
-    ensureLibs().then(function(){
-      setStatus("PDF khol rahe hain…", 5);
-      return window.pdfjsLib.getDocument({ data: state.bytes.slice(0) }).promise;
-    }).then(function(doc){
+    setStatus("PDF khol rahe hain…", 5);
+    return window.pdfjsLib.getDocument({ data: state.bytes.slice(0) }).promise.then(function(doc){
       pdfDoc = doc;
-      cache.use = doc.numPages <= 6 && state.bytes.length <= 20 * 1024 * 1024;
-      if (doc.numPages > 40 || state.bytes.length > 30 * 1024 * 1024){
-        setStatus(doc.numPages + " pages, " + fmt(state.bytes.length) + ". Thoda time lagega, tab tak page band na karein…", 6);
+      if (doc.numPages > MAX_RASTER_PAGES){
+        throw new Error("Image mode " + MAX_RASTER_PAGES + " pages tak chalta hai. Itni badi PDF ke liye text wale levels use karein.");
       }
-      // lossless first: keeps text selectable, sometimes enough
-      setStatus("Lossless check (text waisa hi)…", 8);
-      var PDFDocument = window.PDFLib.PDFDocument;
-      return PDFDocument.load(state.bytes, { updateMetadata: false }).then(function(d){
-        return d.save({ useObjectStreams: true });
-      }).then(function(saved){
-        if (saved.length < original){
-          best = { bytes: saved, method: "lossless", dpi: 0, quality: 0 };
-        }
-        return true;
-      }).catch(function(){ return false; });
-    }).then(function(){
-      if (best && best.bytes.length <= target){
-        return null; // done, no raster needed
-      }
-      // raster search: binary search on one knob t (0 = best quality, 1 = smallest)
-      var evals = 0;
-      var maxEvals = pdfDoc.numPages <= 6 ? 6 : 4;
-      var bestFit = null;     // sabse bada (best quality) jo target ke andar hai
-      var smallest = null;    // overall sabse chhota
-
-      function paramsAt(t){
-        // pehle quality girti hai (DPI high rehta hai, text sharp), phir DPI
-        var tQ = Math.min(1, t / 0.6);
-        var tD = Math.max(0, (t - 0.6) / 0.4);
-        return {
-          dpi: Math.round(preset.dpi - tD * (preset.dpi - preset.minDpi)),
-          q: preset.q - tQ * (preset.q - preset.minQ)
-        };
-      }
+      var evals = 0, maxEvals = doc.numPages <= 6 ? 5 : 3;
 
       function evalAt(t){
         evals++;
-        var par = paramsAt(t);
-        var dpi = par.dpi;
-        var q = par.q;
-        var label = "Compress ho raha hai · try " + evals + " · " + dpi + " DPI · Q " + q.toFixed(2);
-        return buildRaster(pdfDoc, preset, dpi, q, function(pageNo, total){
-          setStatus(label + " · page " + pageNo + "/" + total, 8 + 85 * ((evals - 1) + pageNo / total) / maxEvals);
-        }, cache).then(function(bytes){
-          var rec = { bytes: bytes, method: "raster", dpi: dpi, quality: q };
+        var dpi = Math.round(dpi0 - t * (dpi0 - dpi1));
+        var q = q0 - t * (q0 - q1);
+        return buildRaster(doc, dpi, q, masters, function(pageNo, total){
+          setStatus("Pages image ban rahe hain · " + pageNo + "/" + total + " · " + dpi + " DPI", 8 + (84 * ((evals - 1) + pageNo / total) / maxEvals));
+        }).then(function(bytes){
+          var rec = { bytes: bytes, dpi: dpi, q: q };
           if (!smallest || bytes.length < smallest.bytes.length) smallest = rec;
-          if (bytes.length <= target && (!bestFit || bytes.length > bestFit.bytes.length)) bestFit = rec;
-          setStatus(label + " → " + fmt(bytes.length), 8 + 85 * Math.min(1, evals / maxEvals));
-          return bytes.length;
+          if (target && bytes.length <= target && (!bestFit || bytes.length > bestFit.bytes.length)) bestFit = rec;
+          return rec;
         });
       }
 
-      return evalAt(0).then(function(size0){
-        if (size0 <= target) return true;
-        return evalAt(1).then(function(size1){
-          if (size1 > target) return true;
+      return evalAt(0).then(function(r0){
+        if (!target) return { pick: r0, fit: false };
+        if (r0.bytes.length <= target) return { pick: r0, fit: true };
+        return evalAt(1).then(function(r1){
+          if (r1.bytes.length > target) return { pick: smallest, fit: false };
           var lo = 0, hi = 1;
           function step(){
-            if (evals >= maxEvals || hi - lo < 0.09) return Promise.resolve(true);
+            if (evals >= maxEvals || hi - lo < 0.12) return Promise.resolve({ pick: bestFit || smallest, fit: !!bestFit });
             var mid = (lo + hi) / 2;
-            return evalAt(mid).then(function(sz){
-              if (sz <= target) lo = mid; else hi = mid;
+            return evalAt(mid).then(function(r){
+              if (r.bytes.length <= target) lo = mid; else hi = mid;
               return step();
             });
           }
           return step();
         });
-      }).then(function(){
-        if (bestFit) best = bestFit;
-        else if (smallest) best = smallest;
-        return true;
+      }).then(function(out){
+        if (pdfDoc && pdfDoc.destroy) pdfDoc.destroy();
+        return finish({ bytes: out.pick.bytes, method: "raster", dpi: out.pick.dpi, q: out.pick.q }, target, original, out.fit ? "fit" : "floor");
       });
-    }).then(function(){
-      // refinement: if we overshot the target a lot, spend one more pass at higher quality
-      if (!best || best.method !== "raster") return false;
-      if (best.bytes.length >= target * 0.55) return false;
-      if (best.quality >= 0.88 || best.dpi >= PRESETS.sharp.dpi) return false;
-      var upQ = Math.min(0.9, best.quality * 1.28);
-      setStatus("Quality thoda badha rahe hain…", 96);
-      return buildRaster(pdfDoc, preset, best.dpi, upQ, function(pageNo, total){
-        setStatus("Quality refine · page " + pageNo + "/" + total, 96 + 3 * (pageNo / total));
-      }, cache).then(function(bytes){
-        if (bytes.length <= target && bytes.length > best.bytes.length){
-          best = { bytes: bytes, method: "raster", dpi: best.dpi, quality: upQ };
-        }
-        return true;
-      });
-    }).then(function(){
-      if (pdfDoc && pdfDoc.destroy) pdfDoc.destroy();
-      return finish(best, target, original);
-    }).catch(function(e){
-      if (pdfDoc && pdfDoc.destroy) pdfDoc.destroy();
-      state.running = false;
-      el.go.disabled = false;
-      el.prog.classList.remove("show");
-      var msg = (e && e.message) ? e.message : "Kuch galat ho gaya.";
-      if (/password/i.test(msg)) msg = "PDF password-protected hai. Pehle password hata ke dobara try karein.";
-      showErr("Compress nahi hua: " + msg);
     });
   }
 
-  function finish(best, target, original, reason){
+  /* ---------- result ---------- */
+
+  function methodText(res){
+    if (res.method === "original") return "<b>Method:</b> kuch change nahi kiya, file pehle se chhoti hai.";
+    if (res.method === "raster"){
+      return "<b>Method:</b> har page image banaya gaya (" + res.dpi + " DPI, JPEG " + Math.round(res.q * 100) + "%). Text select nahi hoga.";
+    }
+    var parts = ["text, fonts aur vector bilkul waise hi (select ho sakta hai)"];
+    if (res.params) parts.push("photos " + res.params.ppi + " PPI tak, JPEG " + Math.round(res.params.q * 100) + "%");
+    else parts.push("photos chhue nahi, sirf extra data hataya");
+    var s = res.stats;
+    if (s && s.img){
+      if (s.img.encoded) parts.push(s.img.encoded + " photo re-encode");
+      if (s.img.trimmed) parts.push(s.img.trimmed + " trim");
+      if (s.img.gray) parts.push(s.img.gray + " grayscale");
+      if (s.img.skipped) parts.push(s.img.skipped + " chhode (JPX/CCITT ya pehle se chhoti)");
+    }
+    if (s && s.fonts) parts.push(s.fonts + " embedded font hataye");
+    if (s && s.ocr) parts.push(s.ocr + " chhupa OCR block hataya");
+    if (s && s.scaled) parts.push(s.scaled + " bade page chhote kiye");
+    return "<b>Method:</b> " + parts.join(" · ");
+  }
+
+  function finish(res, target, original, reason){
     state.running = false;
     el.go.disabled = false;
     el.prog.classList.remove("show");
+    if (!res || !res.bytes){ showErr("PDF process nahi ho payi. Dobara try karein."); return; }
 
-    if (!best){
-      showErr("PDF process nahi ho payi. Dobara try karein.");
-      return;
-    }
-
-    var outBytes = best.bytes;
-    var usedOriginal = false;
-    if (!outBytes || outBytes.length >= original){
+    var outBytes = res.bytes;
+    if (reason !== "already-small" && outBytes.length >= original){
       outBytes = state.bytes;
-      usedOriginal = true;
+      res = { method: "original" };
+      reason = "nogain";
     }
-    var hit = outBytes.length <= target;
+
+    var hit = target ? outBytes.length <= target : true;
     var savedPct = Math.max(0, Math.round((1 - outBytes.length / original) * 100));
+
+    el.sizeBefore.textContent = fmt(original);
+    el.sizeAfter.textContent = fmt(outBytes.length);
+    el.sizeNow.textContent = fmt(outBytes.length);
+    el.sizeSaved.textContent = savedPct + "%";
+    el.pageCount.textContent = state.pages || "-";
+
+    var vtext, vclass = "verdict";
+    if (reason === "already-small"){
+      vtext = "Aapki PDF (" + fmt(original) + ") pehle se target (" + fmt(target) + ") se chhoti hai. Compression ki zarurat nahi, original hi download karein.";
+      vclass += " ok";
+    } else if (reason === "nogain"){
+      vtext = "Is PDF me compression ka fayda nahi mila. Original hi sabse chhoti hai, isliye wahi download ke liye di gayi hai.";
+      vclass += " miss";
+    } else if (res.method === "raster"){
+      vtext = hit
+        ? "Target " + fmt(target) + " mil gaya, par pages image ban gaye. Text select nahi hoga."
+        : "Image mode me bhi target tak nahi pahunch paya. Sabse chhota " + fmt(outBytes.length) + " bana.";
+      vclass += hit ? " miss" : " miss";
+    } else if (!target){
+      vtext = "Compress ho gaya, " + savedPct + "% kam. Text bilkul waisa hai, select aur search chalega.";
+      vclass += " ok";
+    } else if (hit){
+      vtext = "Target " + fmt(target) + " ke andar. Text select aur search ho sakta hai.";
+      vclass += " ok";
+    } else {
+      vtext = "Target " + fmt(target) + " tak nahi pahuncha. Text bachaye rakha to sabse chhota " + fmt(outBytes.length) + " bana. Isse chhota sirf pages ko image bana ke ho sakta hai.";
+      vclass += " miss";
+    }
+    el.verdict.textContent = vtext;
+    el.verdict.className = vclass;
+    el.methodNote.innerHTML = methodText(res);
+    el.escalateBox.hidden = !(reason === "floor" && res.method !== "raster");
 
     if (state.outUrl) URL.revokeObjectURL(state.outUrl);
     state.outUrl = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
     el.download.href = state.outUrl;
     var base = (state.file && state.file.name ? state.file.name : "document.pdf").replace(/\.pdf$/i, "");
     el.download.download = base + "-compressed.pdf";
+    state.done = true;
 
-    el.sizeBefore.textContent = fmt(original);
-    el.sizeAfter.textContent = fmt(outBytes.length);
-    if (el.sizeNow) el.sizeNow.textContent = fmt(outBytes.length);
-    el.sizeSaved.textContent = outBytes.length < original ? savedPct + "%" : "0%";
+    el.result.classList.add("show");
+    el.result.scrollIntoView({ behavior: "smooth", block: "start" });
 
-    el.verdict.className = "verdict " + (hit ? "ok" : "miss");
-    if (reason === "already-small"){
-      el.verdict.textContent = "Aapki PDF (" + fmt(original) + ") pehle se target (" + fmt(target) + ") se chhoti hai. Compression ki zarurat nahi, original hi download karein.";
-    } else if (usedOriginal){
-      el.verdict.textContent = "Is PDF me compression ka fayda nahi mila. Original hi sabse chhoti hai, isliye wahi download ke liye di gayi hai.";
-    } else if (hit){
-      el.verdict.textContent = "Target " + fmt(target) + " tak pahunch gaya. Download ready hai.";
-    } else {
-      el.verdict.textContent = "Target " + fmt(target) + " tak nahi pahunch paya. Sabse chhota jo ban saka: " + fmt(outBytes.length) + " (" + savedPct + "% kam). Isse zyada kam karne par text padhne layak nahi rahega.";
-    }
+    textCheck(outBytes);
+    previewPage(outBytes);
+  }
 
-    if (reason === "already-small"){
-      el.methodNote.innerHTML = "<b>Method:</b> kuch change nahi kiya, file pehle se chhoti hai.";
-    } else if (usedOriginal){
-      el.methodNote.innerHTML = "<b>Method:</b> koi change nahi, original file hi di gayi hai.";
-    } else if (best.method === "lossless"){
-      el.methodNote.innerHTML = "<b>Method:</b> lossless re-save · text bilkul waisa hi hai, select bhi ho sakta hai. Saving kam hoti hai kyunki pages images me convert nahi kiye gaye.";
-    } else {
-      el.methodNote.innerHTML = "<b>Method:</b> har page " + best.dpi + " DPI image banaya gaya (JPEG). Text select nahi hoga, par padhne me saaf hai.";
-    }
+  function textCheck(bytes){
+    el.textCheck.hidden = false;
+    el.textCheck.className = "textcheck";
+    el.textCheck.textContent = "Text check chal raha hai…";
+    var doc = null;
+    window.pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function(d){
+      doc = d;
+      var upto = Math.min(d.numPages, 3);
+      var total = 0;
+      var chain = Promise.resolve();
+      for (var i = 1; i <= upto; i++){
+        (function(p){
+          chain = chain.then(function(){
+            return d.getPage(p).then(function(pg){
+              return pg.getTextContent().then(function(tc){
+                (tc.items || []).forEach(function(it){
+                  total += (it.str || "").replace(/\s/g, "").length;
+                });
+              });
+            });
+          });
+        })(i);
+      }
+      return chain.then(function(){
+        var label = d.numPages > upto ? ("pehle " + upto + " pages me ") : "";
+        if (total > 0){
+          el.textCheck.className = "textcheck ok";
+          el.textCheck.innerHTML = "Text check: " + label + total.toLocaleString("en-IN") + " characters mile. Text <b>select, copy aur search</b> ho sakta hai.";
+        } else {
+          el.textCheck.className = "textcheck warn";
+          el.textCheck.innerHTML = "Text check: " + label + "koi text nahi mila. Is version me pages image hain, ya PDF scanned thi. Text select nahi hoga.";
+        }
+      });
+    }).catch(function(){
+      el.textCheck.hidden = true;
+    }).then(function(){ if (doc && doc.destroy) doc.destroy(); });
+  }
 
-    // preview of first page
+  function previewPage(bytes){
     el.prevImg.removeAttribute("src");
-    window.pdfjsLib.getDocument({ data: outBytes.slice(0) }).promise.then(function(d){
+    window.pdfjsLib.getDocument({ data: bytes.slice(0) }).promise.then(function(d){
       return d.getPage(1).then(function(page){
         var vp = page.getViewport({ scale: 1 });
-        var scale = Math.min(1.1, 420 / vp.width);
-        var v2 = page.getViewport({ scale: scale });
-        var c = document.createElement("canvas");
-        c.width = Math.round(v2.width); c.height = Math.round(v2.height);
+        var v2 = page.getViewport({ scale: Math.min(1.1, 420 / vp.width) });
+        var c = canvasOf(v2.width, v2.height);
         var ctx = c.getContext("2d", { alpha: false });
-        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, c.width, c.height);
         return page.render({ canvasContext: ctx, viewport: v2 }).promise.then(function(){
           el.prevImg.src = c.toDataURL("image/jpeg", 0.75);
           d.destroy();
         });
       });
     }).catch(function(){});
-
-    el.result.classList.add("show");
-    el.result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  el.go.addEventListener("click", compress);
+  /* ---------- go ---------- */
+
+  function compress(rasterMode){
+    if (state.running || !state.bytes) return;
+    clearErr();
+    var target = targetBytes();
+    if (targetOn() && (!target || target < 10 * 1024)){
+      showErr("Target kam se kam 10 KB rakhein. · लक्ष्य साइज़ कम से कम 10 KB रखें।");
+      return;
+    }
+    var cfg = levelCfg();
+    var opts = {
+      trim: el.optTrim.checked,
+      gray: el.optGray.checked,
+      meta: el.optMeta.checked,
+      ocr: el.optOcr.checked,
+      fonts: el.optFonts.checked,
+      pages: el.optPages.checked
+    };
+    var original = state.bytes.length;
+
+    state.running = true;
+    el.go.disabled = true;
+    el.escalate.disabled = true;
+    el.result.classList.remove("show");
+    el.prog.classList.add("show");
+    setStatus("Shuru…", 2);
+
+    if (!rasterMode && target && original <= target){
+      finish({ bytes: state.bytes, method: "original" }, target, original, "already-small");
+      return;
+    }
+
+    var cache = { display: {}, decoded: {}, pixels: 0, displayReady: false, pageFallback: { w: 612, h: 792 } };
+
+    ensureLibs().then(function(){
+      P = window.PDFLib;
+      if (rasterMode) return rasterRun(target, cfg, original);
+      return textPreservingRun(target, cfg, opts, cache, original);
+    }).catch(function(e){
+      state.running = false;
+      el.go.disabled = false;
+      el.escalate.disabled = false;
+      el.prog.classList.remove("show");
+      var msg = (e && e.message) ? e.message : "Kuch galat ho gaya.";
+      if (/password|encrypt/i.test(msg)) msg = "PDF password-protected hai. Pehle password hata ke dobara try karein.";
+      showErr("Compress nahi hua: " + msg);
+    });
+  }
+
+  el.go.addEventListener("click", function(){ compress(false); });
+  el.escalate.addEventListener("click", function(){ compress(true); });
   el.again.addEventListener("click", function(){
     el.result.classList.remove("show");
+    el.escalateBox.hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
     el.targetNum.focus();
     el.targetNum.select();
-    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 })();
 </script>
