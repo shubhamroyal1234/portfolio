@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Exam photo &amp; signature · Shubham Kumar</title>
+<meta name="description" content="Photo and signature specs for RRB, SSC and BPSC exam forms, with a crop and compress tool. Runs in the browser, nothing is uploaded.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .tool-note{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02);color:var(--ink-2);font-size:.92rem;line-height:1.65;margin:0 0 22px}
+  .tool-note b{color:var(--ink);font-weight:600}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+  .tab{appearance:none;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font:600 .84rem var(--sans);padding:11px 17px;transition:border-color .2s,color .2s,background .2s}
+  .tab:hover{border-color:var(--line-2);color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#0a0a0a}
+  .tab small{display:block;font:400 .68rem var(--sans);opacity:.75;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+  .echip{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font:600 .8rem var(--sans);padding:10px 15px;transition:all .2s}
+  .echip:hover{border-color:rgba(255,140,89,.45);color:var(--accent)}
+  .echip[aria-pressed="true"]{background:rgba(255,140,89,.12);border-color:var(--accent);color:var(--accent-2)}
+  .panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);margin-bottom:18px}
+  .panel h3{margin:0 0 4px;font:400 1.32rem var(--serif);letter-spacing:-.01em}
+  .panel h3 .hi{font-family:var(--sans);font-size:.9rem;color:var(--muted);display:block;margin-top:3px;letter-spacing:0}
+  .panel .hint{margin:8px 0 14px;color:var(--muted);font-size:.86rem;line-height:1.6}
+  .grid2{display:grid;gap:18px}
+  @media(min-width:880px){.grid2{grid-template-columns:1fr 1fr}}
+  table.spec{width:100%;border-collapse:collapse;font-size:.9rem}
+  table.spec th,table.spec td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.spec th{color:var(--muted);font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;width:38%}
+  table.spec td{color:var(--ink-2)}
+  table.spec td b{color:var(--ink);font-weight:600}
+  .badge{display:inline-block;font:600 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,140,89,.4);color:var(--accent-2);background:rgba(255,140,89,.1)}
+  .badge.warn{border-color:rgba(255,190,90,.45);color:#ffcf8a;background:rgba(255,190,90,.1)}
+  .src{margin:14px 0 0;font-size:.78rem;color:var(--muted);line-height:1.6;word-break:break-word}
+  .src a{color:var(--accent-2)}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed var(--line-2);border-radius:14px;padding:26px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop:hover,.drop.on{border-color:var(--accent);background:rgba(255,140,89,.06)}
+  .drop span{font-size:.92rem;color:var(--ink)}
+  .drop small{font-size:.78rem;color:var(--muted)}
+  .cropbox{position:relative;width:100%;max-width:420px;margin:16px auto 0;border-radius:12px;overflow:hidden;background:#111;touch-action:none;cursor:grab;border:1px solid var(--line)}
+  .cropbox canvas{display:block;width:100%;height:100%}
+  .cropbox .frame{position:absolute;inset:0;pointer-events:none;border:2px solid rgba(255,140,89,.85);border-radius:12px;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.12)}
+  .cropctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .cropctl label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);flex:1 1 160px}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:999px;font:600 .88rem var(--sans);border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,color .2s;text-decoration:none}
+  .btn-primary{background:var(--accent);color:#0a0a0a}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent-2)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+  .result{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+  .result.ok{border-color:rgba(120,220,150,.45)}
+  .result.bad{border-color:rgba(255,120,120,.45)}
+  .result img{max-width:100%;max-height:170px;border-radius:8px;background:#fff;display:block;margin:0 0 12px}
+  .kv{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.84rem;color:var(--ink-2);margin-bottom:12px}
+  .kv b{color:var(--ink)}
+  .checks{list-style:none;margin:0 0 14px;padding:0;font-size:.84rem;color:var(--ink-2)}
+  .checks li{margin:4px 0}
+  .checks .yes{color:#8fe0a8}
+  .checks .no{color:#ff9d9d}
+  .field{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+  .field label{display:flex;flex-direction:column;gap:5px;font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:1 1 120px}
+  .field input,.field select{background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:10px;color:var(--ink);padding:11px 12px;font:500 .9rem var(--sans);width:100%}
+  .field input:focus,.field select:focus{border-color:var(--accent);outline:none}
+  .mini{font-size:.78rem;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  .files{list-style:none;margin:16px 0 0;padding:0;font-size:.85rem}
+  .files li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .files li:first-child{border-top:0}
+  .warnbox{border:1px solid rgba(255,190,90,.35);background:rgba(255,190,90,.07);border-radius:12px;padding:12px 14px;font-size:.82rem;color:#ffcf8a;line-height:1.6;margin:14px 0 0}
+  .live{list-style:none;margin:0;padding:0;font-size:.88rem;color:var(--ink-2)}
+  .live li{position:relative;padding-left:20px;margin:7px 0;line-height:1.6}
+  .live li::before{content:"";position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .foot-note{margin-top:26px;font-size:.8rem;color:var(--muted);line-height:1.7}
+  .foot-note a{color:var(--accent-2)}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="../index.html">Shubham<b>.</b></a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About</a>
+    <a href="../skills.html">Skills</a>
+    <a href="../projects.html">Projects</a>
+    <a href="../contact.html">Contact</a>
+  </nav>
+  <a class="nav-cta" href="../contact.html">Let's talk
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="../index.html">Home <span aria-hidden="true">↗</span></a>
+    <a href="../about.html">About <span aria-hidden="true">↗</span></a>
+    <a href="../skills.html">Skills <span aria-hidden="true">↗</span></a>
+    <a href="../projects.html">Projects <span aria-hidden="true">↗</span></a>
+    <a href="../contact.html">Contact <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-head">
+    <div class="wrap">
+      <div class="eyebrow">
+        <span class="left"><span class="dot"></span>Exam photo &amp; signature</span>
+        <span>Specs from official notices</span>
+      </div>
+      <h1 class="display">Form ke liye<br>ready file.</h1>
+      <p class="lede">Exam form me photo, signature aur document ka size fixed hota hai. Yahan exam chuno, apni photo ya signature daalo, aur upload-ready file le lo. PDF aur photo ka size kam karne ke alag tools bhi hain.</p>
+      <p class="lede">Sab kuch aapke phone me hi chalta hai. Koi file kahin upload nahi hoti, koi account nahi chahiye.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+
+      <div id="tab-spec">
+
+        <p class="tool-note"><b>Pehle exam chuno.</b> Neeche jo size likha hai wo us exam ke official notification se liya gaya hai, kisi blog se nahi. Jo exam list me nahi hai, uske liye <b>Other exam (custom)</b> chuno aur apne notification ke numbers bhar do.</p>
+
+        <ul class="chips" id="examChips"></ul>
+
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <h3 id="specName">—</h3>
+            <span class="badge" id="specBadge">verified</span>
+          </div>
+          <div id="specBody"></div>
+          <div id="customSpec" hidden>
+            <div class="field" style="margin-top:16px">
+              <label>Min KB<input type="number" id="csMinKB" min="0" step="1" value="20"></label>
+              <label>Max KB<input type="number" id="csMaxKB" min="1" step="1" value="50"></label>
+              <label>Width px<input type="number" id="csW" min="50" step="1" value="140"></label>
+              <label>Height px<input type="number" id="csH" min="30" step="1" value="60"></label>
+              <label>Dimension<select id="csMode"><option value="min">itna bada ya bada</option><option value="exact">bilkul itna hi</option></select></label>
+            </div>
+            <p class="mini" style="margin-top:0">Apne notification se hi numbers bharo. Format JPG hi rakha gaya hai kyunki exam forms JPG/JPEG maangte hain.</p>
+          </div>
+          <p class="src" id="specSrc"></p>
+        </div>
+
+        <div class="grid2">
+          <!-- signature -->
+          <div class="panel">
+            <h3>Signature <span class="hi">हस्ताक्षर</span></h3>
+            <p class="hint" id="sigHint"></p>
+
+            <label class="drop" id="sigDrop">
+              <input type="file" accept="image/*" id="sigFile" hidden>
+              <span>Signature ki photo chuno</span>
+              <small>हस्ताक्षर की फोटो चुनें · JPG, PNG, HEIC</small>
+            </label>
+
+            <div id="sigEditor" hidden>
+              <div class="cropbox" id="sigCrop"><canvas id="sigCanvas"></canvas><div class="frame"></div></div>
+              <div class="cropctl">
+                <label>Zoom <input type="range" id="sigZoom" min="1" max="4" step="0.01" value="1"></label>
+                <button class="btn btn-ghost" type="button" id="sigReset">Reset</button>
+                <button class="btn btn-primary" type="button" id="sigMake">File banao</button>
+              </div>
+              <p class="mini">Box ke andar ungli se drag karke signature centre karo. Slider se zoom.</p>
+            </div>
+
+            <div id="sigResult"></div>
+          </div>
+
+          <!-- photo -->
+          <div class="panel">
+            <h3>Photo <span class="hi">फोटो</span></h3>
+            <div id="photoBody"></div>
+          </div>
+        </div>
+
+        <div id="extraDocs"></div>
+
+        <p class="foot-note">Numbers har CEN/notice me badal sakte hain. Form bharne se pehle apne notification ka para ek baar dekh lo — is page ka source link wahi document kholta hai.</p>
+      </div>
+
+          </div>
+  </section>
+</main>
+
+<footer class="section" style="padding-top:40px">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
+    <span>© 2026 Shubham Kumar · Bhopal, India</span>
+    <span>Hand-coded, no frameworks · files kabhi upload nahi hoti</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- tiny helpers ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  function kb(n){ return (n/1024).toFixed(1) + " KB"; }
+  function fmtBytes(n){ return n >= 1048576 ? (n/1048576).toFixed(2) + " MB" : kb(n); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+
+  /* mobile menu */
+  var menuBtn = document.querySelector(".menu-btn"), mobileMenu = $("mobileMenu");
+  if (menuBtn && mobileMenu){
+    menuBtn.addEventListener("click", function(){
+      var open = menuBtn.getAttribute("aria-expanded") === "true";
+      menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
+      mobileMenu.classList.toggle("is-open", !open);
+    });
+  }
+
+  /* ---------- exam data (all specs from official notifications) ---------- */
+  var FALLBACK_EXAMS = [
+    {
+      id: "rrb",
+      label: "RRB Technician (CEN 02/2026)",
+      name: "RRB Technician — CEN No. 02/2026",
+      badge: "verified",
+      sourceText: "Source: Detailed CEN No. 02/2026 (Technician categories), para 17.4 (live photo) and para 17.5.1 (signature).",
+      sourceUrl: "https://rrbbhopal.gov.in/2026/Detailed%20CEN%2002_2026.pdf",
+      sig: {
+        minKB: 30, maxKB: 49, minW: 140, minH: 60, mode: "min",
+        format: "JPG / JPEG only",
+        extra: "Scan 100 DPI se kam nahi. Signature 35 mm × 20 mm box ke andar, centre me.",
+        rules: [
+          "Sirf candidate ka apna signature",
+          "Kaali ink, safed kaagaz",
+          "Running handwriting (judi hui/cursive) — BLOCK ya CAPITAL letters nahi",
+          "Minimum 100 DPI par scan",
+          "File: 30 KB se 49 KB ke beech, 140 × 60 pixel se chhota nahi"
+        ]
+      },
+      photo: {
+        mode: "live",
+        title: "Photo form me live capture hoti hai",
+        points: [
+          "Pre-existing photo upload karne ki zarurat nahi — form khud camera se photo leta hai.",
+          "Webcam ya phone ke front camera se, aankh ke level par.",
+          "Gale tak/chehra poora frame ke andar, neutral expression, seedha dekho.",
+          "Gehre rang ke kapde pehno (safed nahi), background se contrast rahe.",
+          "Cap, mask, chashma nahi.",
+          "Photo submit se pehle preview aur retake kar sakte ho.",
+          "Chhapi hui ya screen ki photo khinchne par form reject ho jata hai."
+        ]
+      },
+      extra: [
+        {name: "SC/ST certificate (free travel pass ke liye)", format: "PDF", maxKB: 400, note: "para 17.5.2 — 400 KB se kam, saaf padhne layak."}
+      ]
+    },
+    {
+      id: "ssc",
+      label: "SSC CGL 2026",
+      name: "SSC Combined Graduate Level Examination 2026",
+      badge: "verified",
+      sourceText: "Source: SSC notice for CGL 2026 (dated 21.05.2026), para 9.4 (photograph) and para 9.6 (signature).",
+      sourceUrl: "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
+      sig: {
+        minKB: 10, maxKB: 20, minW: 472, minH: 157, mode: "min",
+        format: "JPEG / JPG",
+        extra: "SSC size cm me deta hai (6.0 cm × 2.0 cm), pixel nahi. Yahan 200 DPI par 472 × 157 pixel liya gaya hai — portal file ka size dekhta hai.",
+        rules: [
+          "Scanned signature, JPEG/JPG",
+          "File 10 KB se 20 KB",
+          "Dimension lagbhag 6.0 cm × 2.0 cm",
+          "Dhundhla ya bahut chhota signature reject hota hai"
+        ]
+      },
+      photo: {
+        mode: "live",
+        title: "Photo form me live capture hoti hai",
+        points: [
+          "Pehle se photo rakhne ki zarurat nahi — form khud photo leta hai (para 9.4).",
+          "Achhi roshni, plain background.",
+          "Camera aankh ke level par, seedha saamne dekho.",
+          "Chehra poora frame ke andar, na bahut paas na bahut door.",
+          "Cap, mask, chashma nahi.",
+          "Purani photo ki photo khinchna mana hai — aisi application reject hoti hai."
+        ]
+      },
+      extra: [
+        {name: "PwBD / PwD certificate", format: "PDF/JPG", maxKB: 0, note: "Annexure-I / IA / XII–XIII ke hisaab se; apne notice me size dekh lo."}
+      ]
+    },
+    {
+      id: "bpsc",
+      label: "BPSC 72nd CCE",
+      name: "BPSC Integrated 72nd Combined (Preliminary) Competitive Examination",
+      badge: "verified",
+      sourceText: "Source: BPSC advertisement, Integrated 72nd CCE (PT) — application instructions ki checklist aur Step 6 (photo & signature).",
+      sourceUrl: "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Advertisement-Integrated-72th-CCE-PT_BPSC-20260505-p1euvo.pdf",
+      sig: {
+        minKB: 0, maxKB: 15, minW: 220, minH: 100, mode: "exact",
+        format: "JPG / JPEG",
+        extra: "Do signature chahiye — ek Hindi, ek English. Dono alag files.",
+        rules: [
+          "Hindi aur English, dono signature upload karne hain",
+          "Scanned image .jpg/.jpeg me",
+          "File 15 KB se zyada nahi",
+          "Dimension 220 × 100 pixel",
+          "Saaf aur padhne layak"
+        ],
+        warn: "Advertisement ke Step 6 me photo/signature ke liye 20 KB aur width 150–220 × height 250–320 pixel bhi likha hai. Document ke do hisse alag hain — form jo maange wahi daalo; doubt ho to 15 KB / 220×100 wala chhota file pehle try karo."
+      },
+      photo: {
+        mode: "live",
+        title: "Photo webcam se live capture hoti hai",
+        points: [
+          "Profile banate waqt webcam se live photo khinchti hai.",
+          "Photo ke waqt background safed ya halka ho aur roshni poori ho.",
+          "Achhi quality ka webcam chahiye (laptop/desktop).",
+          "Profile lock karne se pehle photo aur signature dono save karke check karo."
+        ]
+      },
+      extra: [
+        {name: "Caste / other certificates", format: "PDF", maxKB: 100, note: "Advertisement: scanned copy PDF me, 100 KB tak."}
+      ]
+    },
+    {
+      id: "custom",
+      label: "Other exam (custom)",
+      name: "Apna spec daalo",
+      badge: "custom",
+      sourceText: "Numbers apne notification se bharo. Neeche jo daaloge, file usi hisaab se banegi.",
+      sourceUrl: "",
+      sig: {
+        minKB: 20, maxKB: 50, minW: 140, minH: 60, mode: "min",
+        format: "JPG / JPEG",
+        extra: "Apne notification ke hisaab se numbers badlo.",
+        rules: []
+      },
+      photo: { mode: "custom", title: "Photo ka spec khud bharo" },
+      extra: []
+    }
+  ];
+
+  var EXAMS = FALLBACK_EXAMS.slice();
+
+  /* exam-specs.json (shared file) — official numbers live there; built-in list is only a fallback */
+  function normalizeExam(key, o){
+    var sig = o.signature || {}, ph = o.photo || {};
+    var label = o.label || o.name || (key.charAt(0).toUpperCase() + key.slice(1));
+    return {
+      id: key,
+      label: label,
+      name: o.name || label,
+      badge: o.verified === false ? "unverified" : "verified",
+      sourceText: o.source_text || o.source || "Source: official notification",
+      sourceUrl: o.source_url || "",
+      sig: {
+        minKB: (sig.min_kb != null ? sig.min_kb : 0),
+        maxKB: (sig.max_kb != null ? sig.max_kb : 50),
+        minW: sig.width || 140,
+        minH: sig.height || 60,
+        mode: sig.mode || "min",
+        format: sig.format || "JPG / JPEG",
+        extra: sig.background ? ("Background: " + sig.background) : (sig.notes || ""),
+        rules: sig.rules || [],
+        warn: sig.warn || ""
+      },
+      photo: ph.mode === "upload"
+        ? { mode: "custom", title: ph.title || "Photo upload", points: ph.rules || ph.notes || [] }
+        : { mode: "live", title: ph.title || "Photo form me live capture hoti hai", points: ph.rules || ph.notes || [] },
+      extra: o.extra_docs || []
+    };
+  }
+
+  function loadSharedSpecs(){
+    return fetch("exam-specs.json", {cache: "no-store"}).then(function(r){
+      if (!r.ok) throw new Error("no json");
+      return r.json();
+    }).then(function(data){
+      var list = [], seen = {};
+      Object.keys(data || {}).forEach(function(k){
+        var raw = data[k];
+        if (!raw || typeof raw !== "object") return;
+        if (raw.signature || raw.photo){
+          if (raw.verified === false) return;
+          list.push(normalizeExam(k, raw));
+          seen[k] = true;
+        }
+      });
+      if (!list.length) return false;
+      list.push(FALLBACK_EXAMS[FALLBACK_EXAMS.length - 1]);
+      EXAMS = list;
+      return true;
+    }).catch(function(){ return false; });
+  }
+
+
+  /* ---------- spec render ---------- */
+  function specRows(ex){
+    var s = ex.sig;
+    var rows = [];
+    rows.push(["Format", s.format]);
+    rows.push(["File size", s.minKB > 0 ? (s.minKB + " – " + s.maxKB + " KB") : ("max " + s.maxKB + " KB")]);
+    rows.push(["Dimensions", s.mode === "exact"
+      ? (s.minW + " × " + s.minH + " pixel (exact)")
+      : (s.minW + " × " + s.minH + " pixel se bada")]);
+    if (s.extra) rows.push(["Dhyan rakho", s.extra]);
+    var html = "<table class=\"spec\">" + rows.map(function(r){
+      return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
+    }).join("") + "</table>";
+    if (s.rules && s.rules.length){
+      html += "<ul class=\"live\" style=\"margin-top:14px\">" + s.rules.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    }
+    if (s.warn) html += "<div class=\"warnbox\">" + esc(s.warn) + "</div>";
+    return html;
+  }
+
+  function renderExam(ex, keepImage){
+    current = ex;
+    $("specName").textContent = ex.name;
+    var b = $("specBadge");
+    b.textContent = ex.badge === "verified" ? "official notification" : "custom";
+    b.className = "badge" + (ex.badge === "verified" ? "" : " warn");
+    $("specBody").innerHTML = specRows(ex);
+    var srcEl = $("specSrc");
+    srcEl.innerHTML = esc(ex.sourceText) + (ex.sourceUrl ? ' <a href="' + esc(ex.sourceUrl) + '" target="_blank" rel="noopener">Notification kholo</a>' : "");
+    $("sigHint").textContent = ex.sig.format + " · " + (ex.sig.minKB > 0 ? ex.sig.minKB + "–" + ex.sig.maxKB : "max " + ex.sig.maxKB) + " KB · " + ex.sig.minW + "×" + ex.sig.minH + " px";
+    renderPhotoPanel(ex);
+    renderExtra(ex);
+    var cs = $("customSpec");
+    cs.hidden = ex.id !== "custom";
+    if (ex.id === "custom"){
+      $("csMinKB").value = ex.sig.minKB;
+      $("csMaxKB").value = ex.sig.maxKB;
+      $("csW").value = ex.sig.minW;
+      $("csH").value = ex.sig.minH;
+      $("csMode").value = ex.sig.mode;
+    }
+    if (sigTool) { sigTool.setSpec(ex.sig); if (!keepImage) sigTool.clear(); }
+  }
+
+  function bindCustomSpec(){
+    function read(){
+      var s = current.sig;
+      s.minKB = Math.max(0, parseInt($("csMinKB").value, 10) || 0);
+      s.maxKB = Math.max(1, parseInt($("csMaxKB").value, 10) || 1);
+      if (s.maxKB < s.minKB) s.maxKB = s.minKB;
+      s.minW = Math.max(50, parseInt($("csW").value, 10) || 140);
+      s.minH = Math.max(30, parseInt($("csH").value, 10) || 60);
+      s.mode = $("csMode").value;
+      renderExam(current, true);
+    }
+    ["csMinKB","csMaxKB","csW","csH","csMode"].forEach(function(id){
+      $(id).addEventListener("input", read);
+      $(id).addEventListener("change", read);
+    });
+  }
+  bindCustomSpec();
+
+  function renderPhotoPanel(ex){
+    var p = ex.photo, el = $("photoBody");
+    var extra = "<p class=\"mini\">Photo file kahin aur chahiye (DV, dusra form)? <a href=\"photo-resize.html\" style=\"color:var(--accent-2)\">Photo resize tool</a> se size kam kar lo.</p>";
+    if (p.mode === "live"){
+      el.innerHTML = "<p class=\"hint\" style=\"margin-top:0\"><b style=\"color:var(--ink)\">" + esc(p.title) + "</b></p>" +
+        "<ul class=\"live\">" + (p.points || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + extra;
+    } else {
+      el.innerHTML = "<p class=\"hint\" style=\"margin-top:0\">" + esc(p.title || "Photo ka spec apne notification se lo.") + "</p>" +
+        ((p.points && p.points.length) ? "<ul class=\"live\">" + p.points.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + extra;
+    }
+  }
+
+  function renderExtra(ex){
+    var el = $("extraDocs");
+    if (!ex.extra || !ex.extra.length){ el.innerHTML = ""; return; }
+    el.innerHTML = "<div class=\"panel\"><h3>Doosre documents</h3><ul class=\"live\">" +
+      ex.extra.map(function(d){
+        return "<li><b style=\"color:var(--ink)\">" + esc(d.name) + "</b> — " + esc(d.format) + (d.maxKB ? ", max " + d.maxKB + " KB" : "") + ". " + esc(d.note || "") + "</li>";
+      }).join("") + "</ul></div>";
+  }
+
+  var chips = $("examChips");
+
+  function buildChips(){
+    chips.innerHTML = "";
+    EXAMS.forEach(function(ex, i){
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "echip"; btn.textContent = ex.label;
+    btn.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(chips.querySelectorAll(".echip"), function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      renderExam(ex);
+    });
+      li.appendChild(btn); chips.appendChild(li);
+    });
+  }
+
+  /* ---------- image loading ---------- */
+  function loadImage(file){
+    return new Promise(function(res, rej){
+      if (window.createImageBitmap){
+        createImageBitmap(file, {imageOrientation:"from-image"}).then(function(bm){ res(bm); })
+          .catch(function(){ fallback(); });
+      } else fallback();
+      function fallback(){
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){ URL.revokeObjectURL(url); res(img); };
+        img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("image load failed")); };
+        img.src = url;
+      }
+    });
+  }
+
+  function toBlob(canvas, type, quality){
+    return new Promise(function(res){ canvas.toBlob(function(b){ res(b); }, type, quality); });
+  }
+
+  /* ---------- cropper ---------- */
+  function Cropper(opts){
+    var box = opts.box, canvas = opts.canvas, ctx = canvas.getContext("2d");
+    var img = null, spec = opts.spec, zoom = 1, tx = 0, ty = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function aspect(){ return spec.minW / spec.minH; }
+
+    function layout(){
+      var w = box.clientWidth || 320;
+      var h = Math.round(w / aspect());
+      box.style.height = h + "px";
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
+
+    function metrics(){
+      var w = canvas.width, h = canvas.height;
+      var base = Math.max(w / img.width, h / img.height) * zoom;
+      var dw = img.width * base, dh = img.height * base;
+      var ox = (w - dw) / 2 + tx * dpr;
+      var oy = (h - dh) / 2 + ty * dpr;
+      if (ox > 0) ox = 0;
+      if (oy > 0) oy = 0;
+      if (ox + dw < w) ox = w - dw;
+      if (oy + dh < h) oy = h - dh;
+      return {base: base, ox: ox, oy: oy, dw: dw, dh: dh, w: w, h: h};
+    }
+
+    function draw(){
+      if (!img) return;
+      layout();
+      var m = metrics();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, m.ox, m.oy, m.dw, m.dh);
+    }
+
+    function sourceRect(){
+      var m = metrics();
+      return {
+        sx: (-m.ox) / m.base, sy: (-m.oy) / m.base,
+        sw: m.w / m.base, sh: m.h / m.base
+      };
+    }
+
+    function renderTo(w, h){
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var g = c.getContext("2d");
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
+      g.imageSmoothingQuality = "high";
+      var r = sourceRect();
+      g.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, w, h);
+      return c;
+    }
+
+    function setSpec(s){ spec = s; if (img) draw(); }
+    function clear(){ img = null; opts.onClear && opts.onClear(); }
+
+    function load(file){
+      return loadImage(file).then(function(im){
+        img = im; zoom = 1; tx = 0; ty = 0;
+        opts.onLoad && opts.onLoad();
+        draw();
+      });
+    }
+
+    /* drag */
+    var dragging = false, lastX = 0, lastY = 0;
+    box.addEventListener("pointerdown", function(e){
+      if (!img) return;
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("pointermove", function(e){
+      if (!dragging || !img) return;
+      tx += e.clientX - lastX; ty += e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      draw();
+    });
+    box.addEventListener("pointerup", function(){ dragging = false; });
+    box.addEventListener("pointercancel", function(){ dragging = false; });
+
+    window.addEventListener("resize", function(){ if (img) draw(); });
+
+    return {load: load, setSpec: setSpec, clear: clear, draw: draw, renderTo: renderTo,
+      setZoom: function(z){ zoom = z; draw(); },
+      reset: function(){ zoom = 1; tx = 0; ty = 0; draw(); },
+      hasImage: function(){ return !!img; }};
+  }
+
+  /* ---------- encode to a spec ---------- */
+  function encodeToSpec(cropper, spec){
+    var scales = spec.mode === "exact" ? [1] : [1, 1.4, 2, 2.8, 4, 5.5];
+    var out = null;
+
+    function attempt(i){
+      if (i >= scales.length) return Promise.resolve(out);
+      var s = scales[i];
+      var w = Math.round(spec.minW * s), h = Math.round(spec.minH * s);
+      if (w > 2200 || h > 2200) return Promise.resolve(out);
+      var c = cropper.renderTo(w, h);
+      var lo = 0.15, hi = 0.98, best = null;
+      var steps = 8;
+
+      function probe(k){
+        if (k >= steps) return Promise.resolve();
+        var q = (lo + hi) / 2;
+        return toBlob(c, "image/jpeg", q).then(function(b){
+          if (b && b.size <= spec.maxKB * 1024){ best = {blob:b, q:q, w:w, h:h}; lo = q; }
+          else { hi = q; }
+          return probe(k + 1);
+        });
+      }
+      return probe(0).then(function(){
+        if (!best) return attempt(i + 1);
+        out = best;
+        if (best.blob.size >= spec.minKB * 1024) return best;
+        return attempt(i + 1).then(function(r){ return r || best; });
+      });
+    }
+    return attempt(0).then(function(r){ return r; });
+  }
+
+  /* ---------- signature tool wiring ---------- */
+  var sigTool = null;
+  (function(){
+    var drop = $("sigDrop"), input = $("sigFile"), editor = $("sigEditor"), resultEl = $("sigResult");
+    var zoomEl = $("sigZoom"), makeBtn = $("sigMake"), resetBtn = $("sigReset");
+
+    sigTool = Cropper({
+      box: $("sigCrop"), canvas: $("sigCanvas"), spec: current.sig,
+      onLoad: function(){ editor.hidden = false; resultEl.innerHTML = ""; },
+      onClear: function(){ editor.hidden = true; resultEl.innerHTML = ""; }
+    });
+
+    drop.addEventListener("click", function(e){ e.preventDefault(); input.click(); });
+    drop.addEventListener("dragover", function(e){ e.preventDefault(); drop.classList.add("on"); });
+    drop.addEventListener("dragleave", function(){ drop.classList.remove("on"); });
+    drop.addEventListener("drop", function(e){
+      e.preventDefault(); drop.classList.remove("on");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]);
+    });
+    input.addEventListener("change", function(){ if (input.files[0]) handle(input.files[0]); });
+
+    function handle(file){
+      resultEl.innerHTML = "";
+      sigTool.load(file).catch(function(){ resultEl.innerHTML = "<div class=\"result bad\">Ye image khol nahi paye. Dusri file try karo (JPG/PNG).</div>"; });
+    }
+
+    zoomEl.addEventListener("input", function(){ sigTool.setZoom(parseFloat(zoomEl.value)); });
+    resetBtn.addEventListener("click", function(){ zoomEl.value = "1"; sigTool.reset(); });
+
+    makeBtn.addEventListener("click", function(){
+      if (!sigTool.hasImage()) return;
+      makeBtn.disabled = true;
+      resultEl.innerHTML = "<p class=\"mini\">File ban rahi hai…</p>";
+      encodeToSpec(sigTool, current.sig).then(function(r){
+        makeBtn.disabled = false;
+        if (!r){ resultEl.innerHTML = "<div class=\"result bad\">Is crop se file nahi ban payi. Signature thoda chhota/bada karke dekho.</div>"; return; }
+        var size = r.blob.size, inRange = size >= current.sig.minKB * 1024 && size <= current.sig.maxKB * 1024;
+        var dimOk = r.w >= current.sig.minW - 1 && r.h >= current.sig.minH - 1;
+        var url = URL.createObjectURL(r.blob);
+        var name = "signature-" + current.id + "-" + Math.round(size/1024) + "kb.jpg";
+        resultEl.innerHTML =
+          "<div class=\"result " + (inRange && dimOk ? "ok" : "bad") + "\">" +
+            "<img src=\"" + url + "\" alt=\"signature preview\">" +
+            "<div class=\"kv\"><span>Size: <b>" + kb(size) + "</b></span><span>Dimensions: <b>" + r.w + " × " + r.h + " px</b></span><span>Format: <b>JPG</b></span></div>" +
+            "<ul class=\"checks\">" +
+              "<li class=\"" + (inRange ? "yes" : "no") + "\">" + (inRange ? "✓" : "✗") + " Size " + (current.sig.minKB > 0 ? current.sig.minKB + "–" + current.sig.maxKB : "max " + current.sig.maxKB) + " KB ke andar</li>" +
+              "<li class=\"" + (dimOk ? "yes" : "no") + "\">" + (dimOk ? "✓" : "✗") + " Dimension " + current.sig.minW + " × " + current.sig.minH + " px " + (current.sig.mode === "exact" ? "ke barabar" : "se bada") + "</li>" +
+              "<li class=\"yes\">✓ JPEG format</li>" +
+            "</ul>" +
+            "<a class=\"btn btn-primary\" download=\"" + esc(name) + "\" href=\"" + url + "\">Download</a>" +
+            "<p class=\"mini\">Phone me file Downloads me jayegi. Form me upload karte waqt yahi file chuno.</p>" +
+          "</div>";
+        if (!inRange) resultEl.firstChild.insertAdjacentHTML("beforeend",
+          "<div class=\"warnbox\">Is crop par size range me nahi aayi. Signature ko thoda bada (zoom out) karke dobara banao — bada area zyada detail deta hai.</div>");
+      });
+    });
+  })();
+
+  buildChips();
+  renderExam(EXAMS[0]);
+  loadSharedSpecs().then(function(ok){
+    if (!ok) return;
+    buildChips();
+    renderExam(EXAMS[0]);
+  });
+
+})();
+</script>
+</body>
+</html>

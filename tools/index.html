@@ -1,1 +1,124 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tools · Shubham Kumar</title>
+<meta name="description" content="Small browser tools for exam forms: photo and signature specs, PDF size, photo size, and a document scanner. Nothing is uploaded.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .toolgrid{display:grid;gap:16px;margin-top:8px}
+  @media(min-width:760px){.toolgrid{grid-template-columns:1fr 1fr}}
+  a.tool{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);transition:transform .25s,border-color .25s,background .25s}
+  a.tool:hover{transform:translateY(-3px);border-color:var(--line-2);background:rgba(255,255,255,.035)}
+  a.tool .num{font:600 .7rem var(--mono);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+  a.tool h2{font:400 1.6rem var(--serif);letter-spacing:-.01em;margin:10px 0 6px}
+  a.tool h2 span{display:block;font:400 .84rem var(--sans);color:var(--muted);margin-top:4px;letter-spacing:0}
+  a.tool p{margin:0;color:var(--ink-2);font-size:.92rem;line-height:1.65}
+  a.tool .go{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font:600 .82rem var(--sans);color:var(--accent-2)}
+  .note{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02);color:var(--ink-2);font-size:.9rem;line-height:1.65;margin:0 0 22px}
+  .note b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="../index.html">Shubham<b>.</b></a>
+  <nav class="nav-links" aria-label="Pages">
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About</a>
+    <a href="../skills.html">Skills</a>
+    <a href="../projects.html">Projects</a>
+    <a href="../contact.html">Contact</a>
+  </nav>
+  <a class="nav-cta" href="../contact.html">Let's talk
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="../index.html">Home <span aria-hidden="true">↗</span></a>
+    <a href="../about.html">About <span aria-hidden="true">↗</span></a>
+    <a href="../skills.html">Skills <span aria-hidden="true">↗</span></a>
+    <a href="../projects.html">Projects <span aria-hidden="true">↗</span></a>
+    <a href="../contact.html">Contact <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <div class="eyebrow">
+        <span class="left"><span class="dot"></span>05 / Tools</span>
+        <span>Four small tools</span>
+      </div>
+      <h1 class="display">Form ke liye<br>ready file.</h1>
+      <p class="lede">Exam form me photo, signature aur document ka size fixed hota hai. Ye chaar tools wahi kaam karte hain — phone pe, bina kisi account ke.</p>
+      <p class="lede">Sab kuch aapke browser me hi chalta hai. Koi file server pe upload nahi hoti.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="toolgrid">
+
+        <a class="tool" href="exam-photo-signature.html">
+          <span class="num">01</span>
+          <h2>Exam photo &amp; signature <span>फोटो और हस्ताक्षर</span></h2>
+          <p>RRB, SSC aur BPSC ke official spec — size, dimension, format. Signature upload karo, crop karo, aur exact KB me file le lo.</p>
+          <span class="go">Open tool <span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="tool" href="pdf-compress.html">
+          <span class="num">02</span>
+          <h2>PDF compress <span>PDF का साइज़ कम</span></h2>
+          <p>Certificate ya marksheet ka PDF form ki limit me laao — target size do, compressed PDF download karo.</p>
+          <span class="go">Open tool <span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="tool" href="photo-resize.html">
+          <span class="num">03</span>
+          <h2>Photo resize <span>फोटो का साइज़ कम</span></h2>
+          <p>Kisi bhi photo ka size KB/MB me kam karo, quality theek rakhte hue. Dimension bhi set kar sakte ho.</p>
+          <span class="go">Open tool <span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="tool" href="scan-document.html">
+          <span class="num">04</span>
+          <h2>Scan document <span>फोटो से दस्तावेज़</span></h2>
+          <p>Printout ki tedhi photo daalo — tool khud kaat kar seedha karega, background safed karega, aur PDF/JPEG degi.</p>
+          <span class="go">Open tool <span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+      </div>
+
+      <p class="note" style="margin-top:26px"><b>Dhyan rakho:</b> har exam ka apna notification hota hai. Numbers har cycle me badal sakte hain, isliye form bharne se pehle apne notification ka para ek baar dekh lo — har tool me official source ka link diya hua hai.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="section" style="padding-top:40px">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
+    <span>© 2026 Shubham Kumar · Bhopal, India</span>
+    <span>Hand-coded, no frameworks · files kabhi upload nahi hoti</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var menuBtn = document.querySelector(".menu-btn"), mobileMenu = document.getElementById("mobileMenu");
+  if (menuBtn && mobileMenu){
+    menuBtn.addEventListener("click", function(){
+      var open = menuBtn.getAttribute("aria-expanded") === "true";
+      menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
+      mobileMenu.classList.toggle("is-open", !open);
+    });
+  }
+})();
+</script>
+</body>
+</html>
