@@ -1423,6 +1423,7 @@
   function finish(res, target, original, reason){
     state.running = false;
     el.go.disabled = false;
+    el.escalate.disabled = false;
     el.prog.classList.remove("show");
     if (!res || !res.bytes){ showErr("PDF process nahi ho payi. Dobara try karein."); return; }
 
