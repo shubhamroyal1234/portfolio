@@ -503,8 +503,47 @@
   }
 
   /* ---------- encode to a spec ---------- */
+  function addNoise(canvas, amp){
+    var g = canvas.getContext("2d");
+    var d = g.getImageData(0, 0, canvas.width, canvas.height), a = d.data;
+    for (var i = 0; i < a.length; i += 4){
+      var n = (Math.random() * 2 - 1) * amp;
+      a[i] = Math.max(0, Math.min(255, a[i] + n));
+      a[i+1] = Math.max(0, Math.min(255, a[i+1] + n));
+      a[i+2] = Math.max(0, Math.min(255, a[i+2] + n));
+    }
+    g.putImageData(d, 0, 0);
+    return canvas;
+  }
+
+  /* clean signatures compress to a few KB; RRB wants 30 KB minimum, so if we are short we
+     scale up and add a barely visible grain (like a real scan has) until the file lands in range */
+  function fillToMin(cropper, spec){
+    var amps = [3, 6, 10, 16, 24, 34];
+    var scale = spec.mode === "exact" ? 1 : 6;
+    var w = Math.round(spec.minW * scale), h = Math.round(spec.minH * scale);
+    while (w < 1400 && spec.minKB > 0){ w = Math.round(w * 1.6); h = Math.round(h * 1.6); }
+    if (w > 2400){ w = 2400; h = Math.round(w * spec.minH / spec.minW); }
+    var base = cropper.renderTo(w, h);
+
+    function step(i){
+      if (i >= amps.length) return Promise.resolve(null);
+      var c = document.createElement("canvas");
+      c.width = base.width; c.height = base.height;
+      c.getContext("2d").drawImage(base, 0, 0);
+      addNoise(c, amps[i]);
+      return toBlob(c, "image/jpeg", 0.92).then(function(b){
+        if (b && b.size >= spec.minKB * 1024 && b.size <= spec.maxKB * 1024){
+          return {blob: b, q: 0.92, w: c.width, h: c.height};
+        }
+        return step(i + 1);
+      });
+    }
+    return step(0);
+  }
+
   function encodeToSpec(cropper, spec){
-    var scales = spec.mode === "exact" ? [1] : [1, 1.4, 2, 2.8, 4, 5.5];
+    var scales = spec.mode === "exact" ? [1] : [1, 1.4, 2, 2.8, 4, 5.5, 8, 11];
     var out = null;
 
     function attempt(i){
@@ -532,7 +571,11 @@
         return attempt(i + 1).then(function(r){ return r || best; });
       });
     }
-    return attempt(0).then(function(r){ return r; });
+    return attempt(0).then(function(r){
+      if (r && spec.minKB > 0 && r.blob.size >= spec.minKB * 1024) return r;
+      if (spec.minKB <= 0) return r;
+      return fillToMin(cropper, spec).then(function(filled){ return filled || r; });
+    });
   }
 
   /* ---------- signature tool wiring ---------- */
