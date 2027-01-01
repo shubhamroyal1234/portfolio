@@ -1,5 +1,5 @@
 {
-  "meta": {
+  "_meta": {
     "generated": "2027-01-01",
     "note": "Har spec sirf official notification se padha gaya hai. Jis exam ka spec verify nahi hua (UPSSSC) wo file me nahi hai. Size KB me hai; '1 KB = 1024 bytes' wahi count hai jo zyadatar portals use karte hain. Pixel dimensions sirf wahi hain jo notification me likhe hain, ya jo notification ke cm + DPI se seedha nikalte hain (aise case me note likha hai).",
     "checked_on": "2027-01-01"
@@ -245,8 +245,8 @@
     "signature": {
       "min_kb": 10,
       "max_kb": 20,
-      "width": null,
-      "height": null,
+      "width": 472,
+      "height": 157,
       "mode": "min",
       "format": "JPG / JPEG",
       "background": "white paper, black ink",
@@ -254,10 +254,11 @@
       "box_mm": null,
       "rules": [
         "Scanned signature JPG/JPEG me, 10 se 20 KB.",
-        "Signature ka size notice me 6.0 cm (width) x 2.0 cm (height) likha hai.",
+        "Notice ka size: 6.0 cm (width) x 2.0 cm (height) — pixel size notice me nahi likha.",
+        "Tool me 472 x 157 px (6.0 x 2.0 cm at 200 DPI) ka crop box hai; ye cm se convert kiya gaya hai.",
         "Miniature signature reject ho jate hain — signature box ka kam se kam 80% bharna chahiye."
       ],
-      "warn": "SSC notice me pixel size ya DPI nahi diya gaya, sirf 6.0 x 2.0 cm aur 10-20 KB. Tool me jo pixel dimension dikhe wo SSC ka rule nahi hai — crop ka shape 3:1 (6 cm x 2 cm) rakho aur file 10-20 KB me."
+      "warn": "SSC notice me pixel size ya DPI nahi diya — sirf 6.0 cm x 2.0 cm aur 10-20 KB. Yahan 472 x 157 pixel 6.0 x 2.0 cm ko 200 DPI par convert karke diya hai (SSC ne 200 DPI nahi likha), taki crop ka shape 3:1 rahe aur file 10-20 KB me aaye."
     },
     "extra_docs": []
   },
@@ -286,8 +287,8 @@
     "signature": {
       "min_kb": 10,
       "max_kb": 20,
-      "width": null,
-      "height": null,
+      "width": 472,
+      "height": 157,
       "mode": "min",
       "format": "JPG / JPEG",
       "background": "white paper, black ink",
@@ -295,10 +296,11 @@
       "box_mm": null,
       "rules": [
         "Scanned signature JPG/JPEG me, 10 se 20 KB.",
-        "Signature ka size notice me 6.0 cm (width) x 2.0 cm (height) likha hai.",
+        "Notice ka size: 6.0 cm (width) x 2.0 cm (height) — pixel size notice me nahi likha.",
+        "Tool me 472 x 157 px (6.0 x 2.0 cm at 200 DPI) ka crop box hai; ye cm se convert kiya gaya hai.",
         "Miniature signature reject ho jate hain — signature box ka kam se kam 80% bharna chahiye."
       ],
-      "warn": "SSC notice me pixel size ya DPI nahi diya gaya, sirf 6.0 x 2.0 cm aur 10-20 KB. Tool me jo pixel dimension dikhe wo SSC ka rule nahi hai — crop ka shape 3:1 (6 cm x 2 cm) rakho aur file 10-20 KB me."
+      "warn": "SSC notice me pixel size ya DPI nahi diya — sirf 6.0 cm x 2.0 cm aur 10-20 KB. Yahan 472 x 157 pixel 6.0 x 2.0 cm ko 200 DPI par convert karke diya hai (SSC ne 200 DPI nahi likha), taki crop ka shape 3:1 rahe aur file 10-20 KB me aaye."
     },
     "extra_docs": []
   },
@@ -312,8 +314,15 @@
       "mode": "upload",
       "title": "Photo upload karni hoti hai (4.5 cm x 3.5 cm passport photo)",
       "upload_required": true,
-      "dimensions_px": { "width": 200, "height": 230, "note": "preferred" },
-      "size_kb": { "min": 20, "max": 50 },
+      "dimensions_px": {
+        "width": 200,
+        "height": 230,
+        "note": "preferred"
+      },
+      "size_kb": {
+        "min": 20,
+        "max": 50
+      },
       "format": "JPG / JPEG",
       "background": "light colour, preferably white",
       "rules": [
@@ -357,8 +366,15 @@
       "mode": "upload",
       "title": "Photo OTR profile me upload hoti hai (5 cm x 6 cm, 200 DPI)",
       "upload_required": true,
-      "dimensions_px": { "width": 394, "height": 472, "note": "5 cm x 6 cm at 200 DPI se nikala gaya" },
-      "size_kb": { "min": 0, "max": 50 },
+      "dimensions_px": {
+        "width": 394,
+        "height": 472,
+        "note": "5 cm x 6 cm at 200 DPI se nikala gaya"
+      },
+      "size_kb": {
+        "min": 0,
+        "max": 50
+      },
       "format": null,
       "background": "white paper pe photo chipkakar scan karo (instruction sheet)",
       "rules": [
