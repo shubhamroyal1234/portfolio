@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070f">
+<title>PDF Size Reducer · Exam Tools · Shubham Kumar</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="PDF ka size kam karein. Sab kuch aapke browser me, file kahin upload nahi hoti.">
+<style>
+  :root{
+    --bg:#04070f;
+    --panel:#0a1226;
+    --panel-2:#0c1730;
+    --line:rgba(122,170,255,.16);
+    --line-2:rgba(122,170,255,.34);
+    --ink:#eaf1ff;
+    --ink-2:#bccbe6;
+    --muted:#7f92b4;
+    --accent:#2f6bff;
+    --accent-2:#6ba6ff;
+    --accent-soft:rgba(47,107,255,.14);
+    --ok:#3ddc97;
+    --warn:#ffc46b;
+    --bad:#ff8a8a;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --pad:clamp(14px,4.5vw,26px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 80% -10%,rgba(47,107,255,.22),transparent 62%),
+      radial-gradient(90% 55% at -10% 105%,rgba(47,107,255,.14),transparent 60%),
+      var(--bg);
+    min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2)}
+  .wrap{width:100%;max-width:720px;margin:0 auto;padding:18px var(--pad) 44px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .back{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink-2);
+    font:600 .82rem var(--sans);border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+  }
+  .back:hover{border-color:var(--line-2);color:var(--ink)}
+  .kicker{font:600 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:0 0 6px;font-size:clamp(1.55rem,6vw,2rem);line-height:1.15;letter-spacing:-.02em}
+  h1 .hi{display:block;font-size:.92rem;font-weight:500;color:var(--accent-2);letter-spacing:0;margin-top:6px;line-height:1.45}
+  .lead{margin:0 0 20px;color:var(--ink-2);font-size:.94rem}
+  .lead b{color:var(--ink);font-weight:600}
+  .card{
+    border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+  }
+  .card h2{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
+  .card h2 .hi{font-weight:500;color:var(--muted);font-size:.82rem;margin-left:6px}
+  .drop{
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;
+    border:1.5px dashed var(--line-2);border-radius:14px;padding:22px 14px;transition:border-color .2s,background .2s;
+    background:rgba(47,107,255,.04);
+  }
+  .drop:hover,.drop.on{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .big{font:700 1rem var(--sans);color:var(--ink)}
+  .drop .hi{font-size:.86rem;color:var(--accent-2)}
+  .drop .tiny{font-size:.76rem;color:var(--muted)}
+  input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .fileinfo{display:none;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .fileinfo.show{display:flex}
+  .fileinfo .ico{width:34px;height:34px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--line);display:grid;place-items:center;font:700 .62rem var(--mono);color:var(--accent-2);flex:0 0 auto}
+  .fileinfo .nm{font:600 .9rem var(--sans);word-break:break-word}
+  .fileinfo .mt{font-size:.78rem;color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:stretch}
+  .targetrow{display:flex;gap:8px;margin-bottom:10px}
+  .targetrow input{
+    flex:1 1 auto;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
+    font:700 1.15rem var(--sans);padding:0 14px;text-align:center;
+  }
+  .targetrow select{
+    flex:0 0 96px;height:52px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
+    font:600 .95rem var(--sans);padding:0 10px;appearance:none;text-align:center;
+  }
+  .targetrow input:focus,.targetrow select:focus,select:focus{outline:2px solid var(--accent);outline-offset:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0;list-style:none}
+  .chip{
+    cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);
+    font:600 .8rem var(--sans);padding:8px 13px;transition:all .18s;
+  }
+  .chip:hover{border-color:var(--line-2);color:var(--ink)}
+  .chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font:600 .8rem var(--sans);color:var(--ink-2);margin-bottom:6px}
+  .field label span{color:var(--muted);font-weight:500}
+  .hint{margin:7px 0 0;font-size:.76rem;color:var(--muted);line-height:1.5}
+  select{
+    width:100%;height:50px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
+    font:600 .95rem var(--sans);padding:0 38px 0 12px;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--accent-2) 50%),linear-gradient(135deg,var(--accent-2) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:0 20px;
+    border-radius:14px;border:1px solid transparent;font:700 .95rem var(--sans);cursor:pointer;text-decoration:none;
+    transition:transform .15s,background .2s,border-color .2s,opacity .2s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:linear-gradient(180deg,#3d78ff,#1f56e6);color:#fff;box-shadow:0 8px 24px rgba(47,107,255,.28)}
+  .btn-primary[disabled]{opacity:.55;cursor:progress;box-shadow:none}
+  .btn-ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent-2)}
+  .btn .sub{font-weight:500;font-size:.8rem;color:rgba(255,255,255,.78)}
+  .btn-ghost .sub{color:var(--muted)}
+  .prog{display:none}
+  .prog.show{display:block}
+  .bar{height:9px;border-radius:999px;background:#0b1428;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+  .status{margin:10px 0 0;font-size:.84rem;color:var(--ink-2);font-family:var(--mono);word-break:break-word}
+  .result{display:none}
+  .result.show{display:block}
+  .verdict{margin:0 0 12px;font-size:.9rem;line-height:1.55}
+  .verdict.ok{color:var(--ok)}
+  .verdict.miss{color:var(--warn)}
+  .stats{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  .stats .s{text-align:center;flex:1 1 0}
+  .stats .s .k{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stats .s .v{font:700 clamp(.92rem,3.6vw,1.05rem) var(--sans);margin-top:3px;white-space:nowrap}
+  .stats .arrow{color:var(--accent-2);font-size:1.1rem;flex:0 0 auto}
+  .note{margin:12px 0 0;font-size:.79rem;color:var(--muted);line-height:1.6}
+  .note b{color:var(--ink-2)}
+  .prev{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .prev img{display:block;width:100%;height:auto}
+  .prevcap{margin:6px 0 0;font-size:.74rem;color:var(--muted)}
+  .foot{margin-top:18px;font-size:.76rem;color:var(--muted);line-height:1.65}
+  .foot b{color:var(--ink-2)}
+  .err{display:none;margin:0 0 12px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,138,138,.4);background:rgba(255,138,138,.08);color:var(--bad);font-size:.85rem}
+  .err.show{display:block}
+  @media(min-width:640px){
+    .btn{width:auto;min-width:220px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../index.html">&larr; Portfolio</a>
+    <span class="kicker">Exam tool</span>
+  </div>
+
+  <h1>PDF Size Reducer
+    <span class="hi">PDF का साइज़ कम करें</span>
+  </h1>
+  <p class="lead">Form upload ke liye PDF chhota karein. <b>Sab kuch aapke browser me hota hai</b>. File kahin upload nahi hoti.</p>
+
+  <div class="err" id="err"></div>
+
+  <section class="card">
+    <h2>1. PDF chunein <span class="hi">PDF चुनें</span></h2>
+    <label class="drop" id="drop" for="fileInput">
+      <span class="big">Tap karke PDF chunein</span>
+      <span class="hi">PDF चुनने के लिए टैप करें</span>
+      <span class="tiny" id="dropHint">ya file ko yahan drag karein · max 100 MB</span>
+    </label>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf">
+    <div class="fileinfo" id="fileInfo">
+      <div class="ico">PDF</div>
+      <div>
+        <div class="nm" id="fileName">…</div>
+        <div class="mt" id="fileMeta">…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Target size <span class="hi">लक्ष्य साइज़</span></h2>
+    <div class="targetrow">
+      <input id="targetNum" type="number" inputmode="numeric" min="10" step="1" value="200" aria-label="Target size">
+      <select id="targetUnit" aria-label="Unit">
+        <option value="KB" selected>KB</option>
+        <option value="MB">MB</option>
+      </select>
+    </div>
+    <ul class="chips" id="chips">
+      <li><button class="chip" type="button" data-kb="50">50 KB</button></li>
+      <li><button class="chip" type="button" data-kb="100">100 KB</button></li>
+      <li><button class="chip" type="button" data-kb="200" aria-pressed="true">200 KB</button></li>
+      <li><button class="chip" type="button" data-kb="500">500 KB</button></li>
+      <li><button class="chip" type="button" data-kb="1024">1 MB</button></li>
+      <li><button class="chip" type="button" data-kb="2048">2 MB</button></li>
+    </ul>
+    <div class="field">
+      <label for="level">Quality <span>· क्वालिटी</span></label>
+      <select id="level">
+        <option value="balanced" selected>Balanced (recommended)</option>
+        <option value="sharp">Sharp text</option>
+        <option value="small">Smallest size</option>
+      </select>
+      <p class="hint" id="levelHint">Balanced sabke liye theek hai. Target tak pahunchne ke liye quality khud adjust hoti hai.</p>
+    </div>
+    <button class="btn btn-primary" id="go" disabled>Size kam karein <span class="sub">· साइज़ कम करें</span></button>
+  </section>
+
+  <section class="card prog" id="prog">
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="status" id="status">Taiyari…</p>
+  </section>
+
+  <section class="card result" id="result">
+    <h2>3. Ready <span class="hi">तैयार है</span></h2>
+    <p class="verdict" id="verdict"></p>
+    <div class="stats">
+      <div class="s"><div class="k">Pehle</div><div class="v" id="sizeBefore">…</div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="s"><div class="k">Ab</div><div class="v" id="sizeAfter">…</div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="s"><div class="k">Kam</div><div class="v" id="sizeSaved">…</div></div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" id="download" href="#" download>Download PDF <span class="sub">· डाउनलोड करें</span></a>
+      <button class="btn btn-ghost" id="again" type="button">Naya target <span class="sub">· नया साइज़</span></button>
+    </div>
+    <p class="note" id="methodNote"></p>
+    <div class="prev"><img id="prevImg" alt="Compressed PDF ka pehla page"></div>
+    <p class="prevcap">Pehla page ka preview · पहला पेज</p>
+  </section>
+
+  <p class="foot"><b>Note:</b> Compression aapke device par hoti hai, isliye internet slow ho to bhi file safe rehti hai. Text ko sharp rakhne ke liye page ko image banaya jata hai, isliye compressed PDF me text select nahi hoga. Padhne me saaf rahega.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LIBS = {
+    pdflib: [
+      "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+      "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"
+    ],
+    pdfjs: [
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+      "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"
+    ]
+  };
+  var WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+  var PRESETS = {
+    sharp:    { dpi: 200, q: 0.86, minQ: 0.62, minDpi: 150 },
+    balanced: { dpi: 150, q: 0.80, minQ: 0.34, minDpi: 90  },
+    small:    { dpi: 120, q: 0.70, minQ: 0.26, minDpi: 72  }
+  };
+
+  var el = {
+    drop: document.getElementById("drop"),
+    input: document.getElementById("fileInput"),
+    fileInfo: document.getElementById("fileInfo"),
+    fileName: document.getElementById("fileName"),
+    fileMeta: document.getElementById("fileMeta"),
+    targetNum: document.getElementById("targetNum"),
+    targetUnit: document.getElementById("targetUnit"),
+    chips: document.getElementById("chips"),
+    level: document.getElementById("level"),
+    go: document.getElementById("go"),
+    prog: document.getElementById("prog"),
+    bar: document.getElementById("barFill"),
+    status: document.getElementById("status"),
+    result: document.getElementById("result"),
+    verdict: document.getElementById("verdict"),
+    sizeBefore: document.getElementById("sizeBefore"),
+    sizeAfter: document.getElementById("sizeAfter"),
+    sizeSaved: document.getElementById("sizeSaved"),
+    download: document.getElementById("download"),
+    again: document.getElementById("again"),
+    methodNote: document.getElementById("methodNote"),
+    prevImg: document.getElementById("prevImg"),
+    err: document.getElementById("err")
+  };
+
+  var state = { file: null, bytes: null, pages: 0, running: false, outUrl: null };
+
+  /* ---------- helpers ---------- */
+
+  function fmt(bytes){
+    if (!bytes && bytes !== 0) return "…";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(bytes < 10 * 1024 * 1024 ? 2 : 1) + " MB";
+  }
+
+  function showErr(msg){
+    el.err.textContent = msg;
+    el.err.classList.add("show");
+  }
+  function clearErr(){
+    el.err.textContent = "";
+    el.err.classList.remove("show");
+  }
+
+  function setStatus(txt, pct){
+    el.status.textContent = txt;
+    if (typeof pct === "number") el.bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  }
+
+  function targetBytes(){
+    var n = parseFloat(el.targetNum.value);
+    if (!isFinite(n) || n <= 0) return 0;
+    var mult = el.targetUnit.value === "MB" ? 1024 * 1024 : 1024;
+    return Math.round(n * mult);
+  }
+
+  var loaded = {};
+  function loadOne(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("load fail: " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadScript(list){
+    var key = list[0];
+    if (loaded[key]) return loaded[key];
+    loaded[key] = list.reduce(function(chain, src){
+      return chain.catch(function(){ return loadOne(src); });
+    }, Promise.reject(new Error("start")));
+    return loaded[key];
+  }
+
+  function ensureLibs(){
+    setStatus("Libraries load ho rahi hain…", 3);
+    return Promise.all([loadScript(LIBS.pdflib), loadScript(LIBS.pdfjs)]).then(function(){
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+      }
+    }).catch(function(){
+      throw new Error("Libraries load nahi hui. Internet check karke page refresh karein.");
+    });
+  }
+
+  function toBlob(canvas, type, quality){
+    return new Promise(function(resolve){ canvas.toBlob(resolve, type, quality); });
+  }
+
+  function isGrayish(canvas){
+    var w = Math.min(180, canvas.width);
+    if (w < 4) return false;
+    var h = Math.max(1, Math.round(canvas.height * (w / canvas.width)));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, w, h);
+    var d = ctx.getImageData(0, 0, w, h).data;
+    var sat = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4){
+      var r = d[i], g = d[i+1], b = d[i+2];
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 20 && mx < 248){ sat += (mx - mn) / mx; n++; }
+    }
+    return n > 40 ? (sat / n) < 0.10 : false;
+  }
+
+  function toGray(canvas){
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4){
+      var v = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0;
+      d[i] = v; d[i+1] = v; d[i+2] = v;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  /* ---------- file handling ---------- */
+
+  function readFile(file){
+    if (!file) return;
+    clearErr();
+    var isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    if (!isPdf){ showErr("Sirf PDF file chunein. · कृपया PDF फ़ाइल चुनें।"); return; }
+    if (file.size > 100 * 1024 * 1024){ showErr("File 100 MB se badi hai. Chhoti PDF chunein."); return; }
+    state.file = file;
+    el.fileName.textContent = file.name;
+    el.fileMeta.textContent = fmt(file.size) + " · pages count ho rahe hain…";
+    el.fileInfo.classList.add("show");
+    el.go.disabled = true;
+    el.result.classList.remove("show");
+
+    file.arrayBuffer().then(function(buf){
+      state.bytes = new Uint8Array(buf);
+      return ensureLibs();
+    }).then(function(){
+      return window.pdfjsLib.getDocument({ data: state.bytes.slice(0) }).promise;
+    }).then(function(doc){
+      state.pages = doc.numPages;
+      el.fileMeta.textContent = fmt(file.size) + " · " + doc.numPages + " page" + (doc.numPages > 1 ? "s" : "");
+      el.go.disabled = false;
+      doc.destroy();
+    }).catch(function(e){
+      el.fileMeta.textContent = fmt(file.size);
+      showErr("PDF khul nahi rahi. Ho sakta hai password laga ho ya file kharab ho. · पासवर्ड वाली PDF सपोर्ट नहीं है।");
+      el.go.disabled = false;
+    });
+  }
+
+  el.input.addEventListener("change", function(){ readFile(el.input.files[0]); });
+
+  ["dragenter","dragover"].forEach(function(ev){
+    el.drop.addEventListener(ev, function(e){ e.preventDefault(); el.drop.classList.add("on"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    el.drop.addEventListener(ev, function(e){ e.preventDefault(); el.drop.classList.remove("on"); });
+  });
+  el.drop.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+
+  el.chips.addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if (!b) return;
+    var kb = parseInt(b.getAttribute("data-kb"), 10);
+    if (kb >= 1024 && kb % 1024 === 0){
+      el.targetNum.value = kb / 1024;
+      el.targetUnit.value = "MB";
+    } else {
+      el.targetNum.value = kb;
+      el.targetUnit.value = "KB";
+    }
+    Array.prototype.forEach.call(el.chips.querySelectorAll(".chip"), function(c){
+      c.setAttribute("aria-pressed", c === b ? "true" : "false");
+    });
+  });
+
+  el.targetNum.addEventListener("input", function(){
+    Array.prototype.forEach.call(el.chips.querySelectorAll(".chip"), function(c){
+      var kb = parseInt(c.getAttribute("data-kb"), 10);
+      var val = el.targetUnit.value === "MB" ? parseFloat(el.targetNum.value) * 1024 : parseFloat(el.targetNum.value);
+      c.setAttribute("aria-pressed", Math.abs(kb - val) < 1 ? "true" : "false");
+    });
+  });
+
+  /* ---------- rendering ---------- */
+
+  function renderPage(page, dpi){
+    var scale = dpi / 72;
+    var vp = page.getViewport({ scale: scale });
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(vp.width));
+    canvas.height = Math.max(1, Math.round(vp.height));
+    var ctx = canvas.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+      return { canvas: canvas, vp: vp };
+    });
+  }
+
+  function downscale(master, ratio){
+    var w = Math.max(1, Math.round(master.width * ratio));
+    var h = Math.max(1, Math.round(master.height * ratio));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d", { alpha: false });
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(master, 0, 0, w, h);
+    return c;
+  }
+
+  function buildRaster(pdfDoc, preset, dpi, quality, onProgress, cache){
+    var PDFDocument = window.PDFLib.PDFDocument;
+    var out;
+    return PDFDocument.create().then(function(doc){
+      out = doc;
+      out.setProducer("Shubham Kumar Exam Tools");
+      out.setCreator("PDF Size Reducer (browser)");
+      out.setCreationDate(new Date());
+
+      var chain = Promise.resolve();
+      var masterDpi = preset.dpi;
+      var masters = (cache && cache.use) ? cache.masters : {};
+      var useCache = !!(cache && cache.use);
+      var workingIsMaster = dpi >= masterDpi - 1;
+
+      for (var i = 1; i <= pdfDoc.numPages; i++){
+        (function(pageNo){
+          chain = chain.then(function(){
+            return pdfDoc.getPage(pageNo);
+          }).then(function(page){
+            var base = page.getViewport({ scale: 1 });
+            var getMaster = function(){
+              if (masters[pageNo]) return Promise.resolve(masters[pageNo]);
+              return renderPage(page, masterDpi).then(function(r){
+                if (useCache) masters[pageNo] = r.canvas;
+                return r.canvas;
+              });
+            };
+
+            return getMaster().then(function(master){
+              var canvas = workingIsMaster ? master : downscale(master, dpi / masterDpi);
+              var isMasterCanvas = workingIsMaster;
+              if (isGrayish(canvas)){
+                // grayscale copy: text crisp rehta hai aur bahut bytes bachte hain
+                var gc = document.createElement("canvas");
+                gc.width = canvas.width; gc.height = canvas.height;
+                var gctx = gc.getContext("2d", { alpha: false, willReadFrequently: true });
+                gctx.fillStyle = "#ffffff";
+                gctx.fillRect(0, 0, gc.width, gc.height);
+                gctx.drawImage(canvas, 0, 0);
+                toGray(gc);
+                canvas = gc;
+                isMasterCanvas = false;
+              }
+              return toBlob(canvas, "image/jpeg", quality).then(function(blob){
+                if (!blob) throw new Error("Page encode nahi hua");
+                return blob.arrayBuffer();
+              }).then(function(ab){
+                return out.embedJpg(ab).then(function(img){
+                  var p = out.addPage([base.width, base.height]);
+                  p.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
+                  if (!isMasterCanvas && !useCache){ canvas.width = 0; canvas.height = 0; }
+                  if (onProgress) onProgress(pageNo, pdfDoc.numPages);
+                });
+              });
+            });
+          });
+        })(i);
+      }
+
+      return chain.then(function(){
+        return out.save({ useObjectStreams: true });
+      });
+    });
+  }
+
+  /* ---------- main compress ---------- */
+
+  function compress(){
+    if (state.running || !state.bytes) return;
+    clearErr();
+    var target = targetBytes();
+    if (!target || target < 10 * 1024){
+      showErr("Target kam se kam 10 KB rakhein. · लक्ष्य साइज़ कम से कम 10 KB रखें।");
+      return;
+    }
+    var preset = PRESETS[el.level.value] || PRESETS.balanced;
+    var original = state.bytes.length;
+
+    if (original <= target){
+      finish({ bytes: state.bytes, method: "original", dpi: 0, quality: 0 }, target, original, "already-small");
+      return;
+    }
+
+    state.running = true;
+    el.go.disabled = true;
+    el.result.classList.remove("show");
+    el.prog.classList.add("show");
+    setStatus("Shuru…", 2);
+
+    var pdfDoc = null;
+    var best = null;          // { bytes, method, dpi, quality }
+    var attempts = 0;
+    var cache = { use: false, masters: {} };
+
+    ensureLibs().then(function(){
+      setStatus("PDF khol rahe hain…", 5);
+      return window.pdfjsLib.getDocument({ data: state.bytes.slice(0) }).promise;
+    }).then(function(doc){
+      pdfDoc = doc;
+      cache.use = doc.numPages <= 6 && state.bytes.length <= 20 * 1024 * 1024;
+      if (doc.numPages > 40 || state.bytes.length > 30 * 1024 * 1024){
+        setStatus(doc.numPages + " pages, " + fmt(state.bytes.length) + ". Thoda time lagega, tab tak page band na karein…", 6);
+      }
+      // lossless first: keeps text selectable, sometimes enough
+      setStatus("Lossless check (text waisa hi)…", 8);
+      var PDFDocument = window.PDFLib.PDFDocument;
+      return PDFDocument.load(state.bytes, { updateMetadata: false }).then(function(d){
+        return d.save({ useObjectStreams: true });
+      }).then(function(saved){
+        if (saved.length < original){
+          best = { bytes: saved, method: "lossless", dpi: 0, quality: 0 };
+        }
+        return true;
+      }).catch(function(){ return false; });
+    }).then(function(){
+      if (best && best.bytes.length <= target){
+        return null; // done, no raster needed
+      }
+      // raster search: binary search on one knob t (0 = best quality, 1 = smallest)
+      var evals = 0;
+      var maxEvals = pdfDoc.numPages <= 6 ? 6 : 4;
+      var bestFit = null;     // sabse bada (best quality) jo target ke andar hai
+      var smallest = null;    // overall sabse chhota
+
+      function paramsAt(t){
+        // pehle quality girti hai (DPI high rehta hai, text sharp), phir DPI
+        var tQ = Math.min(1, t / 0.6);
+        var tD = Math.max(0, (t - 0.6) / 0.4);
+        return {
+          dpi: Math.round(preset.dpi - tD * (preset.dpi - preset.minDpi)),
+          q: preset.q - tQ * (preset.q - preset.minQ)
+        };
+      }
+
+      function evalAt(t){
+        evals++;
+        var par = paramsAt(t);
+        var dpi = par.dpi;
+        var q = par.q;
+        var label = "Compress ho raha hai · try " + evals + " · " + dpi + " DPI · Q " + q.toFixed(2);
+        return buildRaster(pdfDoc, preset, dpi, q, function(pageNo, total){
+          setStatus(label + " · page " + pageNo + "/" + total, 8 + 85 * ((evals - 1) + pageNo / total) / maxEvals);
+        }, cache).then(function(bytes){
+          var rec = { bytes: bytes, method: "raster", dpi: dpi, quality: q };
+          if (!smallest || bytes.length < smallest.bytes.length) smallest = rec;
+          if (bytes.length <= target && (!bestFit || bytes.length > bestFit.bytes.length)) bestFit = rec;
+          setStatus(label + " → " + fmt(bytes.length), 8 + 85 * Math.min(1, evals / maxEvals));
+          return bytes.length;
+        });
+      }
+
+      return evalAt(0).then(function(size0){
+        if (size0 <= target) return true;
+        return evalAt(1).then(function(size1){
+          if (size1 > target) return true;
+          var lo = 0, hi = 1;
+          function step(){
+            if (evals >= maxEvals || hi - lo < 0.09) return Promise.resolve(true);
+            var mid = (lo + hi) / 2;
+            return evalAt(mid).then(function(sz){
+              if (sz <= target) lo = mid; else hi = mid;
+              return step();
+            });
+          }
+          return step();
+        });
+      }).then(function(){
+        if (bestFit) best = bestFit;
+        else if (smallest) best = smallest;
+        return true;
+      });
+    }).then(function(){
+      // refinement: if we overshot the target a lot, spend one more pass at higher quality
+      if (!best || best.method !== "raster") return false;
+      if (best.bytes.length >= target * 0.55) return false;
+      if (best.quality >= 0.88 || best.dpi >= PRESETS.sharp.dpi) return false;
+      var upQ = Math.min(0.9, best.quality * 1.28);
+      setStatus("Quality thoda badha rahe hain…", 96);
+      return buildRaster(pdfDoc, preset, best.dpi, upQ, function(pageNo, total){
+        setStatus("Quality refine · page " + pageNo + "/" + total, 96 + 3 * (pageNo / total));
+      }, cache).then(function(bytes){
+        if (bytes.length <= target && bytes.length > best.bytes.length){
+          best = { bytes: bytes, method: "raster", dpi: best.dpi, quality: upQ };
+        }
+        return true;
+      });
+    }).then(function(){
+      if (pdfDoc && pdfDoc.destroy) pdfDoc.destroy();
+      return finish(best, target, original);
+    }).catch(function(e){
+      if (pdfDoc && pdfDoc.destroy) pdfDoc.destroy();
+      state.running = false;
+      el.go.disabled = false;
+      el.prog.classList.remove("show");
+      var msg = (e && e.message) ? e.message : "Kuch galat ho gaya.";
+      if (/password/i.test(msg)) msg = "PDF password-protected hai. Pehle password hata ke dobara try karein.";
+      showErr("Compress nahi hua: " + msg);
+    });
+  }
+
+  function finish(best, target, original, reason){
+    state.running = false;
+    el.go.disabled = false;
+    el.prog.classList.remove("show");
+
+    if (!best){
+      showErr("PDF process nahi ho payi. Dobara try karein.");
+      return;
+    }
+
+    var outBytes = best.bytes;
+    var usedOriginal = false;
+    if (!outBytes || outBytes.length >= original){
+      outBytes = state.bytes;
+      usedOriginal = true;
+    }
+    var hit = outBytes.length <= target;
+    var savedPct = Math.max(0, Math.round((1 - outBytes.length / original) * 100));
+
+    if (state.outUrl) URL.revokeObjectURL(state.outUrl);
+    state.outUrl = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
+    el.download.href = state.outUrl;
+    var base = (state.file && state.file.name ? state.file.name : "document.pdf").replace(/\.pdf$/i, "");
+    el.download.download = base + "-compressed.pdf";
+
+    el.sizeBefore.textContent = fmt(original);
+    el.sizeAfter.textContent = fmt(outBytes.length);
+    el.sizeSaved.textContent = outBytes.length < original ? savedPct + "%" : "0%";
+
+    el.verdict.className = "verdict " + (hit ? "ok" : "miss");
+    if (reason === "already-small"){
+      el.verdict.textContent = "Aapki PDF (" + fmt(original) + ") pehle se target (" + fmt(target) + ") se chhoti hai. Compression ki zarurat nahi, original hi download karein.";
+    } else if (usedOriginal){
+      el.verdict.textContent = "Is PDF me compression ka fayda nahi mila. Original hi sabse chhoti hai, isliye wahi download ke liye di gayi hai.";
+    } else if (hit){
+      el.verdict.textContent = "Target " + fmt(target) + " tak pahunch gaya. Download ready hai.";
+    } else {
+      el.verdict.textContent = "Target " + fmt(target) + " tak nahi pahunch paya. Sabse chhota jo ban saka: " + fmt(outBytes.length) + " (" + savedPct + "% kam). Isse zyada kam karne par text padhne layak nahi rahega.";
+    }
+
+    if (reason === "already-small"){
+      el.methodNote.innerHTML = "<b>Method:</b> kuch change nahi kiya, file pehle se chhoti hai.";
+    } else if (usedOriginal){
+      el.methodNote.innerHTML = "<b>Method:</b> koi change nahi, original file hi di gayi hai.";
+    } else if (best.method === "lossless"){
+      el.methodNote.innerHTML = "<b>Method:</b> lossless re-save · text bilkul waisa hi hai, select bhi ho sakta hai. Saving kam hoti hai kyunki pages images me convert nahi kiye gaye.";
+    } else {
+      el.methodNote.innerHTML = "<b>Method:</b> har page " + best.dpi + " DPI image banaya gaya (JPEG). Text select nahi hoga, par padhne me saaf hai.";
+    }
+
+    // preview of first page
+    el.prevImg.removeAttribute("src");
+    window.pdfjsLib.getDocument({ data: outBytes.slice(0) }).promise.then(function(d){
+      return d.getPage(1).then(function(page){
+        var vp = page.getViewport({ scale: 1 });
+        var scale = Math.min(1.1, 420 / vp.width);
+        var v2 = page.getViewport({ scale: scale });
+        var c = document.createElement("canvas");
+        c.width = Math.round(v2.width); c.height = Math.round(v2.height);
+        var ctx = c.getContext("2d", { alpha: false });
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        return page.render({ canvasContext: ctx, viewport: v2 }).promise.then(function(){
+          el.prevImg.src = c.toDataURL("image/jpeg", 0.75);
+          d.destroy();
+        });
+      });
+    }).catch(function(){});
+
+    el.result.classList.add("show");
+    el.result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  el.go.addEventListener("click", compress);
+  el.again.addEventListener("click", function(){
+    el.result.classList.remove("show");
+    el.targetNum.focus();
+    el.targetNum.select();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>
