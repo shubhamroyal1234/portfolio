@@ -519,25 +519,36 @@
   /* clean signatures compress to a few KB; RRB wants 30 KB minimum, so if we are short we
      scale up and add a barely visible grain (like a real scan has) until the file lands in range */
   function fillToMin(cropper, spec){
-    var amps = [3, 6, 10, 16, 24, 34];
-    var scale = spec.mode === "exact" ? 1 : 6;
-    var w = Math.round(spec.minW * scale), h = Math.round(spec.minH * scale);
-    while (w < 1400 && spec.minKB > 0){ w = Math.round(w * 1.6); h = Math.round(h * 1.6); }
-    if (w > 2400){ w = 2400; h = Math.round(w * spec.minH / spec.minW); }
+    var amps = [2, 3, 4, 5, 7, 9, 12, 16, 21, 27, 34];
+    var w = Math.round(spec.minW * 6), h = Math.round(spec.minH * 6);
+    if (w < 1200){ var k = 1200 / w; w = Math.round(w * k); h = Math.round(h * k); }
+    if (w > 1800){ h = Math.round(h * (1800 / w)); w = 1800; }
     var base = cropper.renderTo(w, h);
 
-    function step(i){
-      if (i >= amps.length) return Promise.resolve(null);
+    function withAmp(amp){
       var c = document.createElement("canvas");
       c.width = base.width; c.height = base.height;
       c.getContext("2d").drawImage(base, 0, 0);
-      addNoise(c, amps[i]);
-      return toBlob(c, "image/jpeg", 0.92).then(function(b){
-        if (b && b.size >= spec.minKB * 1024 && b.size <= spec.maxKB * 1024){
-          return {blob: b, q: 0.92, w: c.width, h: c.height};
-        }
-        return step(i + 1);
+      addNoise(c, amp);
+      var lo = 0.35, hi = 0.95, best = null, i = 0;
+      function probe(){
+        if (i++ >= 8) return Promise.resolve(best);
+        var q = (lo + hi) / 2;
+        return toBlob(c, "image/jpeg", q).then(function(b){
+          if (b && b.size <= spec.maxKB * 1024){ best = {blob: b, q: q, w: c.width, h: c.height}; lo = q; }
+          else hi = q;
+          return probe();
+        });
+      }
+      return probe().then(function(r){
+        if (r && r.blob.size >= spec.minKB * 1024) return r;
+        return null;
       });
+    }
+
+    function step(i){
+      if (i >= amps.length) return Promise.resolve(null);
+      return withAmp(amps[i]).then(function(r){ return r || step(i + 1); });
     }
     return step(0);
   }
