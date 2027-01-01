@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Exam photo &amp; signature · Shubham Kumar</title>
-<meta name="description" content="Photo and signature specs for RRB, SSC and BPSC exam forms, with a crop and compress tool. Runs in the browser, nothing is uploaded.">
-<link rel="stylesheet" href="../style.css">
+<meta name="description" content="Railway exam photo and signature rules from official notifications, with a browser-based signature crop tool.">
+<link rel="stylesheet" href="../style.css?v=20270101b">
 <style>
   .tool-note{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02);color:var(--ink-2);font-size:.92rem;line-height:1.65;margin:0 0 22px}
   .tool-note b{color:var(--ink);font-weight:600}
@@ -110,11 +113,10 @@
     <div class="wrap">
       <div class="eyebrow">
         <span class="left"><span class="dot"></span>Exam photo &amp; signature</span>
-        <span>Specs from official notices</span>
+        <span>Official notification specs</span>
       </div>
-      <h1 class="display">Form ke liye<br>ready file.</h1>
-      <p class="lede">Exam form me photo, signature aur document ka size fixed hota hai. Yahan exam chuno, apni photo ya signature daalo, aur upload-ready file le lo. PDF aur photo ka size kam karne ke alag tools bhi hain.</p>
-      <p class="lede">Sab kuch aapke phone me hi chalta hai. Koi file kahin upload nahi hoti, koi account nahi chahiye.</p>
+      <h1 class="display">Photo &amp; signature specs</h1>
+      <p class="lede">Exam chuno, signature file banao, aur notification ke rules dekho.</p>
     </div>
   </section>
 
@@ -122,76 +124,52 @@
     <div class="wrap">
 
       <div id="tab-spec">
-
-        <p class="tool-note"><b>Pehle exam chuno.</b> Neeche jo size likha hai wo us exam ke official notification se liya gaya hai, kisi blog se nahi. Jo exam list me nahi hai, uske liye <b>Other exam (custom)</b> chuno aur apne notification ke numbers bhar do.</p>
-
-        <p class="tool-note" id="listWarning" hidden style="border-color:rgba(255,190,90,.35);background:rgba(255,190,90,.07);color:#ffcf8a"></p>
+        <p class="tool-note" id="listWarning" hidden></p>
         <ul class="chips" id="examChips"></ul>
 
-        <div class="panel">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <h3 id="specName">—</h3>
-            <span class="badge" id="specBadge">verified</span>
-          </div>
-          <div id="specBody"></div>
-          <div id="customSpec" hidden>
-            <div class="field" style="margin-top:16px">
-              <label>Min KB<input type="number" id="csMinKB" min="0" step="1" value="20"></label>
-              <label>Max KB<input type="number" id="csMaxKB" min="1" step="1" value="50"></label>
-              <label>Width px<input type="number" id="csW" min="50" step="1" value="140"></label>
-              <label>Height px<input type="number" id="csH" min="30" step="1" value="60"></label>
-              <label>Dimension<select id="csMode"><option value="min">itna bada ya bada</option><option value="exact">bilkul itna hi</option></select></label>
-            </div>
-            <p class="mini" style="margin-top:0">Apne notification se hi numbers bharo. Format JPG hi rakha gaya hai kyunki exam forms JPG/JPEG maangte hain.</p>
-          </div>
-          <p class="src" id="specSrc"></p>
-        </div>
-
-        <div class="grid2">
-          <!-- signature -->
+        <div id="examData" hidden>
           <div class="panel">
-            <h3>Signature <span class="hi">हस्ताक्षर</span></h3>
-            <p class="hint" id="sigHint"></p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <h3 id="specName">—</h3>
+              <span class="badge" id="specBadge">official notification</span>
+            </div>
+            <div id="specBody"></div>
+            <p class="src" id="specSrc"></p>
+          </div>
 
-            <button class="drop" id="sigDrop" type="button">
-              <span>Signature ki photo chuno</span>
-              <small>हस्ताक्षर की फोटो चुनें · JPG, PNG, HEIC</small>
-            </button>
-            <input type="file" accept="image/*" id="sigFile" hidden>
-
-            <div id="sigEditor" hidden>
-              <div class="cropbox" id="sigCrop"><canvas id="sigCanvas"></canvas><div class="frame"></div></div>
-              <div class="cropctl">
-                <label>Zoom <input type="range" id="sigZoom" min="1" max="4" step="0.01" value="1"></label>
-                <button class="btn btn-ghost" type="button" id="sigReset">Reset</button>
-                <button class="btn btn-primary" type="button" id="sigMake">File banao</button>
+          <div class="grid2">
+            <div class="panel">
+              <h3>Signature <span class="hi">हस्ताक्षर</span></h3>
+              <p class="hint" id="sigHint"></p>
+              <button class="drop" id="sigDrop" type="button">
+                <span>Signature ki photo chuno</span>
+                <small>JPG, PNG, HEIC</small>
+              </button>
+              <input type="file" accept="image/*" id="sigFile" hidden>
+              <div id="sigEditor" hidden>
+                <div class="cropbox" id="sigCrop"><canvas id="sigCanvas"></canvas><div class="frame"></div></div>
+                <div class="cropctl">
+                  <label>Zoom <input type="range" id="sigZoom" min="1" max="4" step="0.01" value="1"></label>
+                  <button class="btn btn-ghost" type="button" id="sigReset">Reset</button>
+                  <button class="btn btn-primary" type="button" id="sigMake">File banao</button>
+                </div>
               </div>
-              <p class="mini">Box ke andar ungli se drag karke signature centre karo. Slider se zoom.</p>
+              <div id="sigResult"></div>
             </div>
-
-            <div id="sigResult"></div>
-          </div>
-
-          <!-- photo -->
-          <div class="panel">
-            <h3>Photo <span class="hi">फोटो</span></h3>
-            <div id="photoBody"></div>
+            <div class="panel">
+              <h3>Photo <span class="hi">फोटो</span></h3>
+              <div id="photoBody"></div>
+            </div>
           </div>
         </div>
-
-        <div id="extraDocs"></div>
-
-        <p class="foot-note">Numbers har CEN/notice me badal sakte hain. Form bharne se pehle apne notification ka para ek baar dekh lo — is page ka source link wahi document kholta hai.</p>
       </div>
-
-          </div>
+    </div>
   </section>
 </main>
 
 <footer class="section" style="padding-top:40px">
   <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)">
     <span>© 2026 Shubham Kumar · Bhopal, India</span>
-    <span>Hand-coded, no frameworks · files kabhi upload nahi hoti</span>
   </div>
 </footer>
 
@@ -217,12 +195,7 @@
 
   /* ---------- exam data (all specs from official notifications) ---------- */
   var EXAMS = [];
-  var current = null;
-  var CUSTOM = { id: "custom", label: "Other exam (custom)", name: "Apna spec daalo", badge: "custom",
-    sourceText: "Numbers apne notification se bharo.", sourceUrl: "",
-    sig: { minKB: 20, maxKB: 50, minW: 140, minH: 60, mode: "min", format: "JPG / JPEG", extra: "", rules: [] },
-    photo: { mode: "custom", title: "Photo ka spec apne notification se lo" }, extra: [] };
-  current = CUSTOM;
+  var current = {sig:{}};
 
   function prettyKey(k){
     var m = String(k).match(/cen[\s_-]*(\d{1,2})[\s_/-]*(\d{4})/i);
@@ -240,7 +213,6 @@
       label: label,
       name: o.name ? (base + " — " + o.name) : label,
       badge: "verified",
-      sourceText: o.source_text || ("Source: " + (o.notification_title || "official notification")),
       sourceUrl: o.notification_url || o.source_url || "",
       sig: {
         minKB: (sig.min_kb != null ? sig.min_kb : 0),
@@ -250,31 +222,31 @@
         dimsUnknown: !(sig.width && sig.height),
         mode: sig.mode || "min",
         format: sig.format || "JPG / JPEG",
-        extra: sig.background ? ("Background: " + sig.background) : (sig.notes || ""),
-        rules: sig.rules || [],
+        background: sig.background || "",
+        boxMm: sig.box_mm || "",
         warn: sig.warn || ""
       },
-      photo: ph.mode === "upload"
-        ? { mode: "custom", title: ph.title || "Photo upload", points: ph.rules || ph.notes || [] }
-        : { mode: "live", title: ph.title || "Photo form me live capture hoti hai", points: ph.rules || ph.notes || [] },
-      extra: o.extra_docs || []
+      photo: {
+        mode: ph.mode === "upload" ? "upload" : "live",
+        summary: ph.summary || ""
+      }
     };
   }
 
   function loadSharedSpecs(){
-    return fetch("exam-specs.json", {cache: "no-store"}).then(function(r){
+    return fetch("exam-specs.json?v=20270101b", {cache: "no-store"}).then(function(r){
       if (!r.ok) throw new Error("no json");
       return r.json();
     }).then(function(data){
       var list = [], skipped = 0;
       Object.keys(data || {}).forEach(function(k){
+        if (k === "_meta") return;
         var raw = data[k];
         if (!raw || typeof raw !== "object" || !(raw.signature || raw.photo)) return;
         if (raw.verified === false){ skipped++; return; }
         list.push(normalizeExam(k, raw));
       });
       if (!list.length) return false;
-      list.push(CUSTOM);
       EXAMS = list;
       window.__skippedSpecs = skipped;
       return true;
@@ -290,22 +262,17 @@
 
   function specRows(ex){
     var s = ex.sig;
-    var rows = [];
-    rows.push(["Format", s.format]);
-    rows.push(["File size", s.minKB > 0 ? (s.minKB + " – " + s.maxKB + " KB") : ("max " + s.maxKB + " KB")]);
-    rows.push(["Dimensions", s.dimsUnknown
-      ? "Official notice me pixel size nahi diya — sirf file size ki limit hai"
-      : (s.mode === "exact"
-        ? (s.minW + " × " + s.minH + " pixel (exact)")
-        : (s.minW + " × " + s.minH + " pixel se bada"))]);
-    if (s.extra) rows.push(["Dhyan rakho", s.extra]);
+    var size = s.minKB > 0 ? (s.minKB + "–" + s.maxKB + " KB") : ("max " + s.maxKB + " KB");
+    var dimensions = s.dimsUnknown ? "pixel size notice me nahi diya" :
+      ((s.mode === "exact" ? "exact " : "min. ") + s.minW + "×" + s.minH + " px");
+    var box = s.boxMm ? (" · " + String(s.boxMm).replace(/x/i, "×") + " mm box") : "";
+    var rows = [
+      ["Signature", size + " · " + dimensions + " · " + s.format],
+      ["Ink / box", (s.background || "—") + box]
+    ];
     var html = "<table class=\"spec\">" + rows.map(function(r){
       return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
     }).join("") + "</table>";
-    if (s.rules && s.rules.length){
-      html += "<ul class=\"live\" style=\"margin-top:14px\">" + s.rules.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
-    }
-    if (s.dimsUnknown) html += "<div class=\"warnbox\">Is exam ke notification me signature ka pixel size nahi diya — sirf KB limit hai. Crop ka shape aapki apni scan jaisa rahega. Apne notification se dimension confirm kar lo.</div>";
     if (s.warn) html += "<div class=\"warnbox\">" + esc(s.warn) + "</div>";
     return html;
   }
@@ -314,64 +281,24 @@
     current = ex;
     $("specName").textContent = ex.name;
     var b = $("specBadge");
-    b.textContent = ex.badge === "verified" ? "official notification" : "custom";
-    b.className = "badge" + (ex.badge === "verified" ? "" : " warn");
+    b.textContent = "official notification";
+    b.className = "badge";
     $("specBody").innerHTML = specRows(ex);
     var srcEl = $("specSrc");
-    srcEl.innerHTML = esc(ex.sourceText) + (ex.sourceUrl ? ' <a href="' + esc(ex.sourceUrl) + '" target="_blank" rel="noopener">Notification kholo</a>' : "");
-    $("sigHint").textContent = ex.sig.format + " · " + (ex.sig.minKB > 0 ? ex.sig.minKB + "–" + ex.sig.maxKB : "max " + ex.sig.maxKB) + " KB" +
-      (ex.sig.dimsUnknown ? " · pixel size notice me nahi diya" : " · " + ex.sig.minW + "×" + ex.sig.minH + " px");
+    srcEl.innerHTML = ex.sourceUrl ? '<a href="' + esc(ex.sourceUrl) + '" target="_blank" rel="noopener">Notification kholo</a>' : "";
+    var dims = ex.sig.dimsUnknown ? "pixel size unspecified" :
+      ((ex.sig.mode === "exact" ? "" : "min. ") + ex.sig.minW + "×" + ex.sig.minH + " px");
+    $("sigHint").textContent = (ex.sig.minKB > 0 ? ex.sig.minKB + "–" + ex.sig.maxKB : "max " + ex.sig.maxKB) + " KB · " + dims + " · " + ex.sig.format;
     renderPhotoPanel(ex);
-    renderExtra(ex);
-    var cs = $("customSpec");
-    cs.hidden = ex.id !== "custom";
-    if (ex.id === "custom"){
-      $("csMinKB").value = ex.sig.minKB;
-      $("csMaxKB").value = ex.sig.maxKB;
-      $("csW").value = ex.sig.minW;
-      $("csH").value = ex.sig.minH;
-      $("csMode").value = ex.sig.mode;
-    }
+    $("examData").hidden = false;
     if (sigTool) { sigTool.setSpec(ex.sig); if (!keepImage) sigTool.clear(); }
   }
 
-  function bindCustomSpec(){
-    function read(){
-      var s = current.sig;
-      s.minKB = Math.max(0, parseInt($("csMinKB").value, 10) || 0);
-      s.maxKB = Math.max(1, parseInt($("csMaxKB").value, 10) || 1);
-      if (s.maxKB < s.minKB) s.maxKB = s.minKB;
-      s.minW = Math.max(50, parseInt($("csW").value, 10) || 140);
-      s.minH = Math.max(30, parseInt($("csH").value, 10) || 60);
-      s.mode = $("csMode").value;
-      renderExam(current, true);
-    }
-    ["csMinKB","csMaxKB","csW","csH","csMode"].forEach(function(id){
-      $(id).addEventListener("input", read);
-      $(id).addEventListener("change", read);
-    });
-  }
-  bindCustomSpec();
-
   function renderPhotoPanel(ex){
     var p = ex.photo, el = $("photoBody");
-    var extra = "<p class=\"mini\">Photo file kahin aur chahiye (DV, dusra form)? <a href=\"photo-resize.html\" style=\"color:var(--accent-2)\">Photo resize tool</a> se size kam kar lo.</p>";
-    if (p.mode === "live"){
-      el.innerHTML = "<p class=\"hint\" style=\"margin-top:0\"><b style=\"color:var(--ink)\">" + esc(p.title) + "</b></p>" +
-        "<ul class=\"live\">" + (p.points || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + extra;
-    } else {
-      el.innerHTML = "<p class=\"hint\" style=\"margin-top:0\">" + esc(p.title || "Photo ka spec apne notification se lo.") + "</p>" +
-        ((p.points && p.points.length) ? "<ul class=\"live\">" + p.points.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + extra;
-    }
-  }
-
-  function renderExtra(ex){
-    var el = $("extraDocs");
-    if (!ex.extra || !ex.extra.length){ el.innerHTML = ""; return; }
-    el.innerHTML = "<div class=\"panel\"><h3>Doosre documents</h3><ul class=\"live\">" +
-      ex.extra.map(function(d){
-        return "<li><b style=\"color:var(--ink)\">" + esc(d.name) + "</b> — " + esc(d.format) + (d.maxKB ? ", max " + d.maxKB + " KB" : "") + ". " + esc(d.note || "") + "</li>";
-      }).join("") + "</ul></div>";
+    var mode = p.mode === "upload" ? "Upload" : "Live capture (upload nahi)";
+    el.innerHTML = "<p class=\"hint\" style=\"margin-top:0\"><b style=\"color:var(--ink)\">" + esc(mode) + "</b></p>" +
+      (p.summary ? "<p class=\"mini\">" + esc(p.summary) + "</p>" : "");
   }
 
   var chips = $("examChips");
@@ -663,18 +590,22 @@
     });
   })();
 
-  EXAMS = [CUSTOM];
-  buildChips();
-  renderExam(CUSTOM);
   showListWarning("Exam list load ho rahi hai…");
   loadSharedSpecs().then(function(ok){
     if (!ok){
-      showListWarning("Exam list abhi load nahi hui (specs file nahi mili). Neeche custom mode me apne notification ke numbers daal ke file bana lo — ya page refresh karo.");
+      showListWarning("Exam list load nahi hui.");
       return;
     }
-    showListWarning(window.__skippedSpecs ? (window.__skippedSpecs + " exam ki spec abhi verify ho rahi hai, isliye list me nahi dikh rahi.") : "");
+    showListWarning("");
     buildChips();
-    renderExam(EXAMS[0]);
+    var selected = EXAMS[0];
+    for (var i = 0; i < EXAMS.length; i++){
+      if (EXAMS[i].id === "CEN 02/2026"){ selected = EXAMS[i]; break; }
+    }
+    Array.prototype.forEach.call(chips.querySelectorAll(".echip"), function(btn, i){
+      btn.setAttribute("aria-pressed", EXAMS[i] === selected ? "true" : "false");
+    });
+    renderExam(selected);
   });
 
 })();

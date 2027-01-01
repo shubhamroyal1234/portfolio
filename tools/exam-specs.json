@@ -24,7 +24,8 @@
         "Cap, mask ya chashma nahi.",
         "Kapde non-white, preferably dark colour ke — background se contrast ke liye.",
         "Purani printed ya digital photo ki photo lena mana hai; aisi application reject hoti hai."
-      ]
+      ],
+      "summary": "Plain background; dark non-white clothes; face camera at eye level with a neutral expression; no cap, mask, glasses or photo-of-photo."
     },
     "signature": {
       "min_kb": 30,
@@ -67,7 +68,8 @@
         "Cap, mask ya chashma nahi.",
         "Kapde non-white, preferably dark colour ke.",
         "Purani photo ki photo lena mana hai."
-      ]
+      ],
+      "summary": "Plain background; dark non-white clothes; face camera at eye level; no cap, mask, glasses or photo-of-photo."
     },
     "signature": {
       "min_kb": 30,
@@ -85,49 +87,6 @@
         "Kam se kam 100 DPI scan, JPG/JPEG.",
         "140 x 60 pixel minimum, 30-49 KB.",
         "35 mm x 20 mm scan box ke centre me."
-      ],
-      "warn": ""
-    },
-    "extra_docs": []
-  },
-  "CEN 03/2026": {
-    "name": "Section Controller",
-    "exam_family": "Section Controller",
-    "verified": true,
-    "notification_title": "RRB CEN 03/2026 (Section Controller) — para 17.5 (live photo) aur para 17.7 (signature)",
-    "notification_url": "https://rrbahmedabad.gov.in/wp-content/uploads/2026/07/FINAL-CEN-03_2026_SECTION-CONTROLLER.pdf",
-    "photo": {
-      "mode": "live",
-      "title": "Photo upload nahi hoti — form ke andar camera se live photo li jati hai",
-      "upload_required": false,
-      "dimensions_px": null,
-      "size_kb": null,
-      "format": null,
-      "background": "Plain background; kapde non-white, preferably dark colour",
-      "rules": [
-        "Live photo webcam ya front camera se, form ke andar (para 17.5).",
-        "Camera eye level pe, seedha dekho, neutral expression.",
-        "Cap, mask ya chashma nahi.",
-        "Kapde non-white, preferably dark colour ke.",
-        "Purani photo ki photo lena mana hai."
-      ]
-    },
-    "signature": {
-      "min_kb": 30,
-      "max_kb": 49,
-      "width": 140,
-      "height": 60,
-      "mode": "min",
-      "format": "JPG / JPEG",
-      "background": "white paper, black ink",
-      "dpi_min": 100,
-      "box_mm": "50 x 20",
-      "rules": [
-        "Signature khud karo, black ink pen se white paper pe.",
-        "Running handwriting — BLOCK, CAPITAL ya disjoined letters nahi.",
-        "Kam se kam 100 DPI scan, JPG/JPEG.",
-        "140 x 60 pixel minimum, 30-49 KB.",
-        "Is CEN me scan box 50 mm x 20 mm hai (baaki RRB CENs me 35 mm x 20 mm)."
       ],
       "warn": ""
     },
@@ -154,7 +113,8 @@
         "Cap, mask ya chashma nahi; aankhein poori khuli hon.",
         "Sar (head) photo ke area ka kam se kam 50% cover kare; elbow aur uske neeche ka hissa photo me nahi aana chahiye.",
         "Purani photo ki photo lena mana hai."
-      ]
+      ],
+      "summary": "Pure white background; shoulders and chest covered, dark non-white clothes; eyes open, head at least 50% of frame, elbows and below out of frame; no cap, mask, glasses or photo-of-photo."
     },
     "signature": {
       "min_kb": 30,
@@ -197,7 +157,8 @@
         "Cap, mask ya chashma nahi.",
         "Kapde non-white, preferably dark colour ke.",
         "Purani photo ki photo lena mana hai."
-      ]
+      ],
+      "summary": "Plain background; dark non-white clothes; face camera at eye level; no cap, mask, glasses or photo-of-photo."
     },
     "signature": {
       "min_kb": 30,
@@ -216,232 +177,7 @@
         "140 x 60 pixel minimum, 30-49 KB.",
         "35 mm x 20 mm scan box ke centre me."
       ],
-      "warn": "Is CEN ke official FAQ me photo 40-70 KB aur signature 30-70 KB likha hai, jo CEN ke para 16.5.1 (30-49 KB) se mel nahi khata. CEN (notification) hi follow karo: 30-49 KB."
-    },
-    "extra_docs": []
-  },
-  "SSC CGL 2026": {
-    "name": "Combined Graduate Level",
-    "exam_family": "SSC CGL",
-    "verified": true,
-    "notification_title": "SSC Notice of Examination, CGL 2026 — para 9.4 (live photo) aur para 9.6 (signature)",
-    "notification_url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
-    "photo": {
-      "mode": "live",
-      "title": "Photo upload nahi hoti — application module camera se photo leta hai",
-      "upload_required": false,
-      "dimensions_px": null,
-      "size_kb": null,
-      "format": null,
-      "background": "Good light, plain background",
-      "rules": [
-        "Application module form bharte waqt camera se photo leta hai (para 9.4).",
-        "Achhi roshni wali jagah, plain background.",
-        "Camera eye level pe; seedha dekho; chehra poora, cap ya chashma nahi.",
-        "Purani photo ki photo lena mana hai — aisi application reject hoti hai.",
-        "Aadhaar based authentication wali application photo/signature standard ke basis pe reject nahi hoti (para 9.3)."
-      ]
-    },
-    "signature": {
-      "min_kb": 10,
-      "max_kb": 20,
-      "width": 472,
-      "height": 157,
-      "mode": "min",
-      "format": "JPG / JPEG",
-      "background": "white paper, black ink",
-      "dpi_min": null,
-      "box_mm": null,
-      "rules": [
-        "Scanned signature JPG/JPEG me, 10 se 20 KB.",
-        "Notice ka size: 6.0 cm (width) x 2.0 cm (height) — pixel size notice me nahi likha.",
-        "Tool me 472 x 157 px (6.0 x 2.0 cm at 200 DPI) ka crop box hai; ye cm se convert kiya gaya hai.",
-        "Miniature signature reject ho jate hain — signature box ka kam se kam 80% bharna chahiye."
-      ],
-      "warn": "SSC notice me pixel size ya DPI nahi diya — sirf 6.0 cm x 2.0 cm aur 10-20 KB. Yahan 472 x 157 pixel 6.0 x 2.0 cm ko 200 DPI par convert karke diya hai (SSC ne 200 DPI nahi likha), taki crop ka shape 3:1 rahe aur file 10-20 KB me aaye."
-    },
-    "extra_docs": []
-  },
-  "SSC CHSL 2026": {
-    "name": "Combined Higher Secondary (10+2) Level",
-    "exam_family": "SSC CHSL",
-    "verified": true,
-    "notification_title": "SSC Notice of Examination, CHSL 2026 — para 9.4 (live photo) aur para 9.6 (signature)",
-    "notification_url": "https://ssc.gov.in/api/attachment/uploads/masterdata/noticeboards/notice_of_adv_chsl_2026.pdf",
-    "photo": {
-      "mode": "live",
-      "title": "Photo upload nahi hoti — application module camera se photo leta hai",
-      "upload_required": false,
-      "dimensions_px": null,
-      "size_kb": null,
-      "format": null,
-      "background": "Good light, plain background",
-      "rules": [
-        "Application module form bharte waqt camera se photo leta hai (para 9.4).",
-        "Achhi roshni wali jagah, plain background.",
-        "Camera eye level pe; seedha dekho; chehra poora, cap ya chashma nahi.",
-        "Purani photo ki photo lena mana hai — aisi application reject hoti hai.",
-        "Aadhaar based authentication wali application photo/signature standard ke basis pe reject nahi hoti (para 9.3)."
-      ]
-    },
-    "signature": {
-      "min_kb": 10,
-      "max_kb": 20,
-      "width": 472,
-      "height": 157,
-      "mode": "min",
-      "format": "JPG / JPEG",
-      "background": "white paper, black ink",
-      "dpi_min": null,
-      "box_mm": null,
-      "rules": [
-        "Scanned signature JPG/JPEG me, 10 se 20 KB.",
-        "Notice ka size: 6.0 cm (width) x 2.0 cm (height) — pixel size notice me nahi likha.",
-        "Tool me 472 x 157 px (6.0 x 2.0 cm at 200 DPI) ka crop box hai; ye cm se convert kiya gaya hai.",
-        "Miniature signature reject ho jate hain — signature box ka kam se kam 80% bharna chahiye."
-      ],
-      "warn": "SSC notice me pixel size ya DPI nahi diya — sirf 6.0 cm x 2.0 cm aur 10-20 KB. Yahan 472 x 157 pixel 6.0 x 2.0 cm ko 200 DPI par convert karke diya hai (SSC ne 200 DPI nahi likha), taki crop ka shape 3:1 rahe aur file 10-20 KB me aaye."
-    },
-    "extra_docs": []
-  },
-  "IBPS PO/MT (CRP XVI)": {
-    "name": "Probationary Officer / Management Trainee",
-    "exam_family": "IBPS PO/MT",
-    "verified": true,
-    "notification_title": "IBPS CRP PO/MT-XVI Detailed Notification — Annexure-II, Guidelines for scanning and Upload of Documents",
-    "notification_url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
-    "photo": {
-      "mode": "upload",
-      "title": "Photo upload karni hoti hai (4.5 cm x 3.5 cm passport photo)",
-      "upload_required": true,
-      "dimensions_px": {
-        "width": 200,
-        "height": 230,
-        "note": "preferred"
-      },
-      "size_kb": {
-        "min": 20,
-        "max": 50
-      },
-      "format": "JPG / JPEG",
-      "background": "light colour, preferably white",
-      "rules": [
-        "Recent passport style colour photo, light colour (preferably white) background.",
-        "Dimensions 200 x 230 pixels (preferred).",
-        "File size 20 KB se 50 KB; 50 KB se zyada nahi.",
-        "Cap, hat ya dark glasses nahi; chashma ho to reflection na ho.",
-        "Religious headwear allowed hai par chehra cover na ho."
-      ]
-    },
-    "signature": {
-      "min_kb": 10,
-      "max_kb": 20,
-      "width": 140,
-      "height": 60,
-      "mode": "min",
-      "format": "JPG / JPEG",
-      "background": "white paper, black ink",
-      "dpi_min": null,
-      "box_mm": null,
-      "rules": [
-        "Signature white paper pe black ink pen se, khud karo.",
-        "Dimensions 140 x 60 pixels (preferred).",
-        "File size 10 KB se 20 KB; 20 KB se zyada nahi.",
-        "Signature capital letters me nahi."
-      ],
-      "warn": ""
-    },
-    "extra_docs": [
-      "Left thumb impression: JPG/JPEG, 240 x 240 pixels at 200 DPI (3 cm x 3 cm), 20-50 KB, white paper pe black ya blue ink.",
-      "Hand-written declaration: JPG/JPEG, 800 x 400 pixels at 200 DPI (10 cm x 5 cm), 50-100 KB, English me black ink se, capital letters me nahi."
-    ]
-  },
-  "UPPSC (OTR)": {
-    "name": "PCS aur baaki UPPSC exams (One Time Registration)",
-    "exam_family": "UPPSC",
-    "verified": true,
-    "notification_title": "UPPSC OTR — GuideLines for Scanning Photograph with Signature (OTR_PHOTO_INSTRUCTION)",
-    "notification_url": "https://uppsc.up.nic.in/CMS/OTR_DOC/OTR_PHOTO_INSTRUCTION.pdf",
-    "photo": {
-      "mode": "upload",
-      "title": "Photo OTR profile me upload hoti hai (5 cm x 6 cm, 200 DPI)",
-      "upload_required": true,
-      "dimensions_px": {
-        "width": 394,
-        "height": 472,
-        "note": "5 cm x 6 cm at 200 DPI se nikala gaya"
-      },
-      "size_kb": {
-        "min": 0,
-        "max": 50
-      },
-      "format": null,
-      "background": "white paper pe photo chipkakar scan karo (instruction sheet)",
-      "rules": [
-        "Photo 5 cm width x 6 cm height, 200 DPI, true colour me scan karo.",
-        "File 50 KB se kam honi chahiye.",
-        "Photo white paper pe chipkakar scan karni hai, phir diye gaye size pe crop karo.",
-        "Pixel size (394 x 472) instruction sheet ke 5 cm x 6 cm aur 200 DPI se nikala gaya hai — sheet me seedha pixel number nahi likha."
-      ]
-    },
-    "signature": {
-      "min_kb": 0,
-      "max_kb": 30,
-      "width": 472,
-      "height": 236,
-      "mode": "min",
-      "format": null,
-      "background": "white paper, black ink",
-      "dpi_min": 200,
-      "box_mm": "60 x 30",
-      "rules": [
-        "Signature 6 cm width x 3 cm height, 200 DPI, true colour me scan karo.",
-        "File 30 KB se kam honi chahiye.",
-        "Poora signature karo — sirf initials kaafi nahi; CAPITAL LETTERS allowed nahi.",
-        "Signature sirf applicant khud kare.",
-        "Pixel size (472 x 236) 6 cm x 3 cm aur 200 DPI se nikala gaya hai."
-      ],
-      "warn": "UPPSC ki is instruction sheet me file format (JPG/PNG) nahi likha — OTR portal jo format accept kare wahi use karo."
-    },
-    "extra_docs": []
-  },
-  "BPSC 72nd CCE": {
-    "name": "Integrated 72nd Combined Competitive Examination (Prelims)",
-    "exam_family": "BPSC CCE",
-    "verified": true,
-    "notification_title": "BPSC Advertisement, Integrated 72nd CCE (PT), dated 05.05.2026 — online application instructions",
-    "notification_url": "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Advertisement-Integrated-72th-CCE-PT_BPSC-20260505-p1euvo.pdf",
-    "photo": {
-      "mode": "live",
-      "title": "Photo webcam se live capture hoti hai (profile ke step 6 me)",
-      "upload_required": false,
-      "dimensions_px": null,
-      "size_kb": null,
-      "format": null,
-      "background": "White ya light colour background, achhi roshni",
-      "rules": [
-        "Profile creation ke step 6 me webcam se live photo capture hoti hai.",
-        "Photo capture karte waqt background white/light colour ka ho aur roshni poori ho.",
-        "Portal ke step-6 text me photo ke liye 20 KB aur width 150-220 pixel / height 250-320 pixel likha hai — ye portal ke apne capture controls hain, alag se file upload nahi karni."
-      ]
-    },
-    "signature": {
-      "min_kb": 0,
-      "max_kb": 15,
-      "width": 220,
-      "height": 100,
-      "mode": "exact",
-      "format": "JPG / JPEG",
-      "background": "white paper, black ink",
-      "dpi_min": null,
-      "box_mm": null,
-      "rules": [
-        "Do signature upload karne hain — ek Hindi aur ek English.",
-        "Scanned image .jpg/.jpeg me, size 15 KB se zyada nahi.",
-        "Dimension 220 x 100 pixel.",
-        "Signature saaf aur padhne layak ho."
-      ],
-      "warn": ""
+      "warn": "RRB FAQ me alag size range hai; Detailed CEN para 16.5.1 ka 30–49 KB follow karein."
     },
     "extra_docs": []
   }
