@@ -2,230 +2,263 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04070f">
-<title>PDF Size Reducer · Exam Tools · Shubham Kumar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PDF size reducer · Shubham Kumar</title>
+<meta name="description" content="Reduce a PDF's file size (KB/MB) right in your browser. Target size do, compressed PDF download karo - koi file upload nahi hoti.">
 <link rel="icon" href="data:,">
-<meta name="description" content="PDF ka size kam karein. Sab kuch aapke browser me, file kahin upload nahi hoti.">
 <style>
   :root{
-    --bg:#04070f;
-    --panel:#0a1226;
-    --panel-2:#0c1730;
-    --line:rgba(122,170,255,.16);
-    --line-2:rgba(122,170,255,.34);
-    --ink:#eaf1ff;
-    --ink-2:#bccbe6;
-    --muted:#7f92b4;
-    --accent:#2f6bff;
-    --accent-2:#6ba6ff;
-    --accent-soft:rgba(47,107,255,.14);
-    --ok:#3ddc97;
-    --warn:#ffc46b;
-    --bad:#ff8a8a;
+    --bg:#050505; --bg-2:#0a0a0a; --panel:#0c0c0c;
+    --ink:#f2efe9; --ink-2:#cfc9c0; --muted:#8d8880;
+    --line:rgba(242,239,233,.13); --line-2:rgba(242,239,233,.28);
+    --accent:#ff8c59; --accent-2:#ffb08a; --accent-soft:rgba(255,140,89,.12);
+    --ok:#7fd6a6; --warn:#ffd479; --bad:#ff9b8a;
+    --serif:ui-serif,Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    --pad:clamp(14px,4.5vw,26px);
+    --pad:clamp(16px,4.6vw,40px);
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
   body{
-    margin:0;font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink);
+    margin:0;min-height:100vh;
+    font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink);
     background:
-      radial-gradient(120% 60% at 80% -10%,rgba(47,107,255,.22),transparent 62%),
-      radial-gradient(90% 55% at -10% 105%,rgba(47,107,255,.14),transparent 60%),
+      radial-gradient(110% 60% at 78% -10%,rgba(255,140,89,.10),transparent 62%),
+      radial-gradient(90% 55% at 0% 100%,rgba(255,140,89,.05),transparent 60%),
       var(--bg);
-    min-height:100vh;-webkit-font-smoothing:antialiased;
+    -webkit-font-smoothing:antialiased;
   }
-  a{color:var(--accent-2)}
-  .wrap{width:100%;max-width:720px;margin:0 auto;padding:18px var(--pad) 44px}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-  .back{
-    display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink-2);
-    font:600 .82rem var(--sans);border:1px solid var(--line);border-radius:999px;padding:8px 14px;
-  }
-  .back:hover{border-color:var(--line-2);color:var(--ink)}
-  .kicker{font:600 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  h1{margin:0 0 6px;font-size:clamp(1.55rem,6vw,2rem);line-height:1.15;letter-spacing:-.02em}
-  h1 .hi{display:block;font-size:.92rem;font-weight:500;color:var(--accent-2);letter-spacing:0;margin-top:6px;line-height:1.45}
-  .lead{margin:0 0 20px;color:var(--ink-2);font-size:.94rem}
-  .lead b{color:var(--ink);font-weight:600}
-  .card{
-    border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
-    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
-  }
-  .card h2{margin:0 0 10px;font-size:1rem;letter-spacing:-.01em}
-  .card h2 .hi{font-weight:500;color:var(--muted);font-size:.82rem;margin-left:6px}
-  .drop{
-    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;
-    border:1.5px dashed var(--line-2);border-radius:14px;padding:22px 14px;transition:border-color .2s,background .2s;
-    background:rgba(47,107,255,.04);
-  }
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");}
+  .sr{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  [hidden]{display:none !important}
+
+  .shell{max-width:720px;margin:0 auto;padding:0 var(--pad) 64px;position:relative;z-index:3}
+
+  /* nav */
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:20px 0 0;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .brand{font:600 17px/1 var(--serif);letter-spacing:.02em;text-decoration:none;text-transform:none}
+  .brand i{color:var(--accent);font-style:normal}
+  .nav a.back{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+  .nav a.back:hover{color:var(--ink);border-color:var(--line-2)}
+
+  /* header */
+  .head{padding:38px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+  h1{font:600 clamp(30px,8.4vw,46px)/1.05 var(--serif);letter-spacing:-.02em;margin:0 0 14px}
+  .lede{margin:0;color:var(--ink-2);font-size:15.5px;max-width:46ch}
+  .lede b{color:var(--ink);font-weight:600}
+  .lede-hi{margin:12px 0 0;color:var(--muted);font-size:14.5px}
+
+  /* panels */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0 0}
+  .panel h2{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .panel h2 span{color:var(--accent);letter-spacing:0}
+  .hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
+  .hint.ok{color:var(--ok)}
+  .hint.warn{color:var(--warn)}
+
+  /* drop zone */
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    text-align:center;padding:40px 18px;border:1.5px dashed var(--line-2);border-radius:14px;
+    background:rgba(242,239,233,.015);cursor:pointer;transition:border-color .18s,background .18s}
   .drop:hover,.drop.on{border-color:var(--accent);background:var(--accent-soft)}
-  .drop .big{font:700 1rem var(--sans);color:var(--ink)}
-  .drop .hi{font-size:.86rem;color:var(--accent-2)}
-  .drop .tiny{font-size:.76rem;color:var(--muted)}
-  input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-  .fileinfo{display:none;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  .drop .plus{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--line-2);color:var(--accent);font:300 24px/1 var(--sans);margin-bottom:4px}
+  .drop-title{font:600 17px/1.3 var(--serif)}
+  .drop-sub{font-size:12.5px;color:var(--muted)}
+
+  /* file card */
+  .fileinfo{display:none;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
   .fileinfo.show{display:flex}
-  .fileinfo .ico{width:34px;height:34px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--line);display:grid;place-items:center;font:700 .62rem var(--mono);color:var(--accent-2);flex:0 0 auto}
-  .fileinfo .nm{font:600 .9rem var(--sans);word-break:break-word}
-  .fileinfo .mt{font-size:.78rem;color:var(--muted)}
-  .row{display:flex;gap:10px;align-items:stretch}
-  .targetrow{display:flex;gap:8px;margin-bottom:10px}
-  .targetrow input{
-    flex:1 1 auto;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
-    font:700 1.15rem var(--sans);padding:0 14px;text-align:center;
-  }
-  .targetrow select{
-    flex:0 0 96px;height:52px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
-    font:600 .95rem var(--sans);padding:0 10px;appearance:none;text-align:center;
-  }
-  .targetrow input:focus,.targetrow select:focus,select:focus{outline:2px solid var(--accent);outline-offset:2px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding:0;list-style:none}
-  .chip{
-    cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);
-    font:600 .8rem var(--sans);padding:8px 13px;transition:all .18s;
-  }
-  .chip:hover{border-color:var(--line-2);color:var(--ink)}
-  .chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
-  .field{margin-bottom:14px}
-  .field label{display:block;font:600 .8rem var(--sans);color:var(--ink-2);margin-bottom:6px}
-  .field label span{color:var(--muted);font-weight:500}
-  .hint{margin:7px 0 0;font-size:.76rem;color:var(--muted);line-height:1.5}
-  select{
-    width:100%;height:50px;border-radius:12px;border:1px solid var(--line-2);background:#060c1c;color:var(--ink);
-    font:600 .95rem var(--sans);padding:0 38px 0 12px;appearance:none;
-    background-image:linear-gradient(45deg,transparent 50%,var(--accent-2) 50%),linear-gradient(135deg,var(--accent-2) 50%,transparent 50%);
-    background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
-  }
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:0 20px;
-    border-radius:14px;border:1px solid transparent;font:700 .95rem var(--sans);cursor:pointer;text-decoration:none;
-    transition:transform .15s,background .2s,border-color .2s,opacity .2s;
-  }
-  .btn:active{transform:scale(.985)}
-  .btn-primary{background:linear-gradient(180deg,#3d78ff,#1f56e6);color:#fff;box-shadow:0 8px 24px rgba(47,107,255,.28)}
-  .btn-primary[disabled]{opacity:.55;cursor:progress;box-shadow:none}
-  .btn-ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
-  .btn-ghost:hover{border-color:var(--accent);color:var(--accent-2)}
-  .btn .sub{font-weight:500;font-size:.8rem;color:rgba(255,255,255,.78)}
-  .btn-ghost .sub{color:var(--muted)}
+  .fileinfo .ico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none;
+    border:1px solid var(--line-2);color:var(--accent);font:600 10px/1 var(--mono);letter-spacing:.08em;background:var(--accent-soft)}
+  .fileinfo .nm{margin:0;font:600 14px/1.35 var(--sans);word-break:break-word}
+  .fileinfo .mt{margin:3px 0 0;font:12px/1.5 var(--mono);color:var(--muted)}
+
+  /* fields */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .field label{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  input[type=number],select{
+    width:100%;appearance:none;background:var(--bg-2);color:var(--ink);
+    border:1px solid var(--line-2);border-radius:10px;padding:12px;
+    font:500 15px/1.2 var(--sans);min-height:46px}
+  input[type=number]:focus,select:focus{border-color:var(--accent);outline:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips button{
+    appearance:none;background:transparent;color:var(--ink-2);border:1px solid var(--line-2);
+    border-radius:999px;padding:9px 14px;font:500 12.5px/1 var(--mono);letter-spacing:.04em;cursor:pointer;
+    transition:border-color .16s,color .16s,background .16s}
+  .chips button:hover{border-color:var(--accent);color:var(--ink)}
+  .chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2)}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    appearance:none;border:1px solid var(--accent);background:var(--accent);color:#0a0a0a;
+    border-radius:12px;padding:15px 22px;font:600 15px/1 var(--sans);text-decoration:none;cursor:pointer;
+    transition:transform .14s,background .16s,box-shadow .16s;width:100%}
+  .btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2);font-weight:500}
+  .btn.ghost:hover{border-color:var(--ink);background:transparent}
+  .actions{display:grid;gap:10px;margin-top:16px}
+
+  /* progress */
+  .bar{height:6px;border-radius:99px;background:rgba(242,239,233,.12);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+  .status{margin:12px 0 0;font:12px/1.6 var(--mono);color:var(--ink-2);word-break:break-word}
   .prog{display:none}
   .prog.show{display:block}
-  .bar{height:9px;border-radius:999px;background:#0b1428;overflow:hidden;border:1px solid var(--line)}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
-  .status{margin:10px 0 0;font-size:.84rem;color:var(--ink-2);font-family:var(--mono);word-break:break-word}
+
+  /* result */
   .result{display:none}
   .result.show{display:block}
-  .verdict{margin:0 0 12px;font-size:.9rem;line-height:1.55}
+  .big{font:600 clamp(26px,7vw,34px)/1.1 var(--serif);margin:0 0 4px;letter-spacing:-.01em}
+  .big small{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+  .verdict{margin:8px 0 16px;font-size:14px;line-height:1.6;color:var(--ink-2)}
   .verdict.ok{color:var(--ok)}
   .verdict.miss{color:var(--warn)}
-  .stats{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-  .stats .s{text-align:center;flex:1 1 0}
-  .stats .s .k{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .stats .s .v{font:700 clamp(.92rem,3.6vw,1.05rem) var(--sans);margin-top:3px;white-space:nowrap}
-  .stats .arrow{color:var(--accent-2);font-size:1.1rem;flex:0 0 auto}
-  .note{margin:12px 0 0;font-size:.79rem;color:var(--muted);line-height:1.6}
-  .note b{color:var(--ink-2)}
-  .prev{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-  .prev img{display:block;width:100%;height:auto}
-  .prevcap{margin:6px 0 0;font-size:.74rem;color:var(--muted)}
-  .foot{margin-top:18px;font-size:.76rem;color:var(--muted);line-height:1.65}
-  .foot b{color:var(--ink-2)}
-  .err{display:none;margin:0 0 12px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,138,138,.4);background:rgba(255,138,138,.08);color:var(--bad);font-size:.85rem}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px 10px;margin:0 0 18px}
+  .stat div{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .stat span{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stat b{font:600 14px/1.2 var(--mono);color:var(--ink-2)}
+  .stat b.good{color:var(--ok)}
+  .outwrap{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .outwrap img{width:100%;height:auto;max-height:420px;object-fit:contain;object-position:top}
+
+  .err{display:none;margin:0 0 4px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,155,138,.45);
+    background:rgba(255,155,138,.08);color:var(--bad);font-size:13.5px;line-height:1.55}
   .err.show{display:block}
-  @media(min-width:640px){
-    .btn{width:auto;min-width:220px}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+    font:11.5px/1.7 var(--mono);color:var(--muted);letter-spacing:.04em}
+  .foot a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
+  .foot a:hover{color:var(--accent-2)}
+
+  @media (min-width:640px){
+    .nav{padding-top:26px}
+    .head{padding:52px 0 30px}
+    .panel{padding:24px;margin-top:20px}
+    .drop{padding:52px 24px}
+    .actions{grid-template-columns:1fr 1fr}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <a class="back" href="../index.html">&larr; Portfolio</a>
-    <span class="kicker">Exam tool</span>
-  </div>
+<div class="grain" aria-hidden="true"></div>
+<input type="file" id="fileInput" class="sr" accept="application/pdf,.pdf" aria-label="Choose a PDF">
 
-  <h1>PDF Size Reducer
-    <span class="hi">PDF का साइज़ कम करें</span>
-  </h1>
-  <p class="lead">Form upload ke liye PDF chhota karein. <b>Sab kuch aapke browser me hota hai</b>. File kahin upload nahi hoti.</p>
+<div class="shell">
+  <nav class="nav">
+    <a class="brand" href="../index.html">Shubham<i>.</i></a>
+    <a class="back" href="./index.html">&larr; Tools</a>
+  </nav>
 
-  <div class="err" id="err"></div>
+  <header class="head">
+    <p class="eyebrow">Browser tool · nothing uploaded</p>
+    <h1>PDF size reducer</h1>
+    <p class="lede">Set the size your form needs and download the compressed PDF. Everything happens <b>inside your browser</b> - the file never leaves your device.</p>
+    <p class="lede-hi">PDF ka size KB ya MB me kam karo - form ki limit ke andar, bina kisi app ke.</p>
+  </header>
 
-  <section class="card">
-    <h2>1. PDF chunein <span class="hi">PDF चुनें</span></h2>
-    <label class="drop" id="drop" for="fileInput">
-      <span class="big">Tap karke PDF chunein</span>
-      <span class="hi">PDF चुनने के लिए टैप करें</span>
-      <span class="tiny" id="dropHint">ya file ko yahan drag karein · max 100 MB</span>
-    </label>
-    <input type="file" id="fileInput" accept="application/pdf,.pdf">
-    <div class="fileinfo" id="fileInfo">
-      <div class="ico">PDF</div>
-      <div>
-        <div class="nm" id="fileName">…</div>
-        <div class="mt" id="fileMeta">…</div>
+  <main>
+    <div class="err" id="err"></div>
+
+    <section class="panel">
+      <h2><span>01</span> Choose a PDF</h2>
+      <label class="drop" id="drop" for="fileInput">
+        <span class="plus" aria-hidden="true">+</span>
+        <span class="drop-title">Tap to choose a PDF</span>
+        <span class="drop-sub">PDF only · max 100 MB · or drag it here</span>
+      </label>
+      <div class="fileinfo" id="fileInfo">
+        <div class="ico">PDF</div>
+        <div style="min-width:0">
+          <p class="nm" id="fileName">…</p>
+          <p class="mt" id="fileMeta">…</p>
+        </div>
       </div>
-    </div>
-  </section>
+      <p class="hint" id="pickHint">Scanned forms, marksheets aur certificates ke liye. Password wali PDF pehle unlock karni hogi.</p>
+    </section>
 
-  <section class="card">
-    <h2>2. Target size <span class="hi">लक्ष्य साइज़</span></h2>
-    <div class="targetrow">
-      <input id="targetNum" type="number" inputmode="numeric" min="10" step="1" value="200" aria-label="Target size">
-      <select id="targetUnit" aria-label="Unit">
-        <option value="KB" selected>KB</option>
-        <option value="MB">MB</option>
-      </select>
-    </div>
-    <ul class="chips" id="chips">
-      <li><button class="chip" type="button" data-kb="50">50 KB</button></li>
-      <li><button class="chip" type="button" data-kb="100">100 KB</button></li>
-      <li><button class="chip" type="button" data-kb="200" aria-pressed="true">200 KB</button></li>
-      <li><button class="chip" type="button" data-kb="500">500 KB</button></li>
-      <li><button class="chip" type="button" data-kb="1024">1 MB</button></li>
-      <li><button class="chip" type="button" data-kb="2048">2 MB</button></li>
-    </ul>
-    <div class="field">
-      <label for="level">Quality <span>· क्वालिटी</span></label>
-      <select id="level">
-        <option value="balanced" selected>Balanced (recommended)</option>
-        <option value="sharp">Sharp text</option>
-        <option value="small">Smallest size</option>
-      </select>
+    <section class="panel">
+      <h2><span>02</span> Target size</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="targetNum">Maximum size</label>
+          <input id="targetNum" type="number" inputmode="numeric" min="10" step="1" value="200">
+        </div>
+        <div class="field">
+          <label for="targetUnit">Unit</label>
+          <select id="targetUnit">
+            <option value="KB" selected>KB</option>
+            <option value="MB">MB</option>
+          </select>
+        </div>
+      </div>
+      <ul class="chips" id="chips" style="list-style:none;padding:0">
+        <li><button class="chip" type="button" data-kb="50">50 KB</button></li>
+        <li><button class="chip" type="button" data-kb="100">100 KB</button></li>
+        <li><button class="chip" type="button" data-kb="200" aria-pressed="true">200 KB</button></li>
+        <li><button class="chip" type="button" data-kb="500">500 KB</button></li>
+        <li><button class="chip" type="button" data-kb="1024">1 MB</button></li>
+        <li><button class="chip" type="button" data-kb="2048">2 MB</button></li>
+      </ul>
+      <div class="field" style="margin-top:16px">
+        <label for="level">Quality · क्वालिटी</label>
+        <select id="level">
+          <option value="balanced" selected>Balanced · text saaf, size achha</option>
+          <option value="sharp">Sharp text · thoda bada file</option>
+          <option value="small">Smallest · bahut chhota</option>
+        </select>
+      </div>
       <p class="hint" id="levelHint">Balanced sabke liye theek hai. Target tak pahunchne ke liye quality khud adjust hoti hai.</p>
-    </div>
-    <button class="btn btn-primary" id="go" disabled>Size kam karein <span class="sub">· साइज़ कम करें</span></button>
-  </section>
+      <div style="margin-top:16px">
+        <button class="btn" id="go" type="button" disabled>Compress PDF · साइज़ कम करें</button>
+      </div>
+    </section>
 
-  <section class="card prog" id="prog">
-    <div class="bar"><i id="barFill"></i></div>
-    <p class="status" id="status">Taiyari…</p>
-  </section>
+    <section class="panel prog" id="prog">
+      <h2><span>·</span> Working</h2>
+      <div class="bar"><i id="barFill"></i></div>
+      <p class="status" id="status">Taiyari…</p>
+    </section>
 
-  <section class="card result" id="result">
-    <h2>3. Ready <span class="hi">तैयार है</span></h2>
-    <p class="verdict" id="verdict"></p>
-    <div class="stats">
-      <div class="s"><div class="k">Pehle</div><div class="v" id="sizeBefore">…</div></div>
-      <div class="arrow">&rarr;</div>
-      <div class="s"><div class="k">Ab</div><div class="v" id="sizeAfter">…</div></div>
-      <div class="arrow">&rarr;</div>
-      <div class="s"><div class="k">Kam</div><div class="v" id="sizeSaved">…</div></div>
-    </div>
-    <div class="actions">
-      <a class="btn btn-primary" id="download" href="#" download>Download PDF <span class="sub">· डाउनलोड करें</span></a>
-      <button class="btn btn-ghost" id="again" type="button">Naya target <span class="sub">· नया साइज़</span></button>
-    </div>
-    <p class="note" id="methodNote"></p>
-    <div class="prev"><img id="prevImg" alt="Compressed PDF ka pehla page"></div>
-    <p class="prevcap">Pehla page ka preview · पहला पेज</p>
-  </section>
+    <section class="panel result" id="result">
+      <h2><span>03</span> Result</h2>
+      <p class="big"><small>New size</small><span id="sizeAfter">…</span></p>
+      <p class="verdict" id="verdict"></p>
+      <div class="stat">
+        <div><span>Pehle</span><b id="sizeBefore">…</b></div>
+        <div><span>Ab</span><b id="sizeNow">…</b></div>
+        <div><span>Kam</span><b class="good" id="sizeSaved">…</b></div>
+      </div>
+      <div class="actions">
+        <a class="btn" id="download" href="#" download>Download PDF · डाउनलोड करें</a>
+        <button class="btn ghost" id="again" type="button">Naya target · नया साइज़</button>
+      </div>
+      <p class="hint" id="methodNote"></p>
+      <div class="outwrap"><img id="prevImg" alt="Compressed PDF ka pehla page"></div>
+      <p class="hint">Pehla page ka preview · पहला पेज</p>
+    </section>
 
-  <p class="foot"><b>Note:</b> Compression aapke device par hoti hai, isliye internet slow ho to bhi file safe rehti hai. Text ko sharp rakhne ke liye page ko image banaya jata hai, isliye compressed PDF me text select nahi hoga. Padhne me saaf rahega.</p>
+    <p class="foot">
+      No server, no upload, no sign-up. The PDF is processed by your browser and thrown away when you close the tab.<br>
+      <a href="../index.html">&larr; Back to portfolio</a>
+    </p>
+  </main>
 </div>
 
 <script>
@@ -268,6 +301,7 @@
     verdict: document.getElementById("verdict"),
     sizeBefore: document.getElementById("sizeBefore"),
     sizeAfter: document.getElementById("sizeAfter"),
+    sizeNow: document.getElementById("sizeNow"),
     sizeSaved: document.getElementById("sizeSaved"),
     download: document.getElementById("download"),
     again: document.getElementById("again"),
@@ -700,6 +734,7 @@
 
     el.sizeBefore.textContent = fmt(original);
     el.sizeAfter.textContent = fmt(outBytes.length);
+    if (el.sizeNow) el.sizeNow.textContent = fmt(outBytes.length);
     el.sizeSaved.textContent = outBytes.length < original ? savedPct + "%" : "0%";
 
     el.verdict.className = "verdict " + (hit ? "ok" : "miss");
