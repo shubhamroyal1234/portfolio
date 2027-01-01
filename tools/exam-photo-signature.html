@@ -245,8 +245,9 @@
       sig: {
         minKB: (sig.min_kb != null ? sig.min_kb : 0),
         maxKB: (sig.max_kb != null ? sig.max_kb : 50),
-        minW: sig.width || 140,
-        minH: sig.height || 60,
+        minW: sig.width || 0,
+        minH: sig.height || 0,
+        dimsUnknown: !(sig.width && sig.height),
         mode: sig.mode || "min",
         format: sig.format || "JPG / JPEG",
         extra: sig.background ? ("Background: " + sig.background) : (sig.notes || ""),
@@ -292,9 +293,11 @@
     var rows = [];
     rows.push(["Format", s.format]);
     rows.push(["File size", s.minKB > 0 ? (s.minKB + " – " + s.maxKB + " KB") : ("max " + s.maxKB + " KB")]);
-    rows.push(["Dimensions", s.mode === "exact"
-      ? (s.minW + " × " + s.minH + " pixel (exact)")
-      : (s.minW + " × " + s.minH + " pixel se bada")]);
+    rows.push(["Dimensions", s.dimsUnknown
+      ? "Official notice me pixel size nahi diya — sirf file size ki limit hai"
+      : (s.mode === "exact"
+        ? (s.minW + " × " + s.minH + " pixel (exact)")
+        : (s.minW + " × " + s.minH + " pixel se bada"))]);
     if (s.extra) rows.push(["Dhyan rakho", s.extra]);
     var html = "<table class=\"spec\">" + rows.map(function(r){
       return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
@@ -302,6 +305,7 @@
     if (s.rules && s.rules.length){
       html += "<ul class=\"live\" style=\"margin-top:14px\">" + s.rules.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
     }
+    if (s.dimsUnknown) html += "<div class=\"warnbox\">Is exam ke notification me signature ka pixel size nahi diya — sirf KB limit hai. Crop ka shape aapki apni scan jaisa rahega. Apne notification se dimension confirm kar lo.</div>";
     if (s.warn) html += "<div class=\"warnbox\">" + esc(s.warn) + "</div>";
     return html;
   }
@@ -315,7 +319,8 @@
     $("specBody").innerHTML = specRows(ex);
     var srcEl = $("specSrc");
     srcEl.innerHTML = esc(ex.sourceText) + (ex.sourceUrl ? ' <a href="' + esc(ex.sourceUrl) + '" target="_blank" rel="noopener">Notification kholo</a>' : "");
-    $("sigHint").textContent = ex.sig.format + " · " + (ex.sig.minKB > 0 ? ex.sig.minKB + "–" + ex.sig.maxKB : "max " + ex.sig.maxKB) + " KB · " + ex.sig.minW + "×" + ex.sig.minH + " px";
+    $("sigHint").textContent = ex.sig.format + " · " + (ex.sig.minKB > 0 ? ex.sig.minKB + "–" + ex.sig.maxKB : "max " + ex.sig.maxKB) + " KB" +
+      (ex.sig.dimsUnknown ? " · pixel size notice me nahi diya" : " · " + ex.sig.minW + "×" + ex.sig.minH + " px");
     renderPhotoPanel(ex);
     renderExtra(ex);
     var cs = $("customSpec");
@@ -414,7 +419,11 @@
     var img = null, spec = opts.spec, zoom = 1, tx = 0, ty = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    function aspect(){ return spec.minW / spec.minH; }
+    function aspect(){
+      if (spec.dimsUnknown && img) return img.width / img.height;
+      if (!spec.minW || !spec.minH) return 3;
+      return spec.minW / spec.minH;
+    }
 
     function layout(){
       var w = box.clientWidth || 320;
@@ -496,7 +505,7 @@
 
     window.addEventListener("resize", function(){ if (img) draw(); });
 
-    return {load: load, setSpec: setSpec, clear: clear, draw: draw, renderTo: renderTo,
+    return {load: load, setSpec: setSpec, clear: clear, draw: draw, renderTo: renderTo, cropAspect: aspect,
       setZoom: function(z){ zoom = z; draw(); },
       reset: function(){ zoom = 1; tx = 0; ty = 0; draw(); },
       hasImage: function(){ return !!img; }};
@@ -622,11 +631,16 @@
       if (!sigTool.hasImage()) return;
       makeBtn.disabled = true;
       resultEl.innerHTML = "<p class=\"mini\">File ban rahi hai…</p>";
-      encodeToSpec(sigTool, current.sig).then(function(r){
+      var useSpec = current.sig;
+      if (useSpec.dimsUnknown){
+        var a = sigTool.cropAspect() || 3;
+        useSpec = { minKB: useSpec.minKB, maxKB: useSpec.maxKB, minW: 600, minH: Math.max(60, Math.round(600 / a)), mode: "min", dimsUnknown: true };
+      }
+      encodeToSpec(sigTool, useSpec).then(function(r){
         makeBtn.disabled = false;
         if (!r){ resultEl.innerHTML = "<div class=\"result bad\">Is crop se file nahi ban payi. Signature thoda chhota/bada karke dekho.</div>"; return; }
         var size = r.blob.size, inRange = size >= current.sig.minKB * 1024 && size <= current.sig.maxKB * 1024;
-        var dimOk = r.w >= current.sig.minW - 1 && r.h >= current.sig.minH - 1;
+        var dimOk = current.sig.dimsUnknown ? true : (r.w >= current.sig.minW - 1 && r.h >= current.sig.minH - 1);
         var url = URL.createObjectURL(r.blob);
         var name = "signature-" + current.id + "-" + Math.round(size/1024) + "kb.jpg";
         resultEl.innerHTML =
@@ -635,7 +649,9 @@
             "<div class=\"kv\"><span>Size: <b>" + kb(size) + "</b></span><span>Dimensions: <b>" + r.w + " × " + r.h + " px</b></span><span>Format: <b>JPG</b></span></div>" +
             "<ul class=\"checks\">" +
               "<li class=\"" + (inRange ? "yes" : "no") + "\">" + (inRange ? "✓" : "✗") + " Size " + (current.sig.minKB > 0 ? current.sig.minKB + "–" + current.sig.maxKB : "max " + current.sig.maxKB) + " KB ke andar</li>" +
-              "<li class=\"" + (dimOk ? "yes" : "no") + "\">" + (dimOk ? "✓" : "✗") + " Dimension " + current.sig.minW + " × " + current.sig.minH + " px " + (current.sig.mode === "exact" ? "ke barabar" : "se bada") + "</li>" +
+              (current.sig.dimsUnknown
+                ? "<li class=\"yes\">✓ Pixel size notice me nahi diya — apne notification se dimension confirm karo</li>"
+                : "<li class=\"" + (dimOk ? "yes" : "no") + "\">" + (dimOk ? "✓" : "✗") + " Dimension " + current.sig.minW + " × " + current.sig.minH + " px " + (current.sig.mode === "exact" ? "ke barabar" : "se bada") + "</li>") +
               "<li class=\"yes\">✓ JPEG format</li>" +
             "</ul>" +
             "<a class=\"btn btn-primary\" download=\"" + esc(name) + "\" href=\"" + url + "\">Download</a>" +
