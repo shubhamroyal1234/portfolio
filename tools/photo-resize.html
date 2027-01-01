@@ -132,10 +132,12 @@
   .result .outwrap img{max-height:340px;width:auto;object-fit:contain}
   .big{font:600 clamp(26px,7vw,34px)/1.1 var(--serif);margin:16px 0 4px;letter-spacing:-.01em}
   .big small{font:500 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
-  .stat{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px;font:12px/1.6 var(--mono);color:var(--muted)}
-  .stat b{color:var(--ink-2);font-weight:500}
-  .stat .good{color:var(--ok)}
-  .stat .bad{color:var(--warn)}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px 10px;margin:0 0 18px}
+  .stat div{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .stat span{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stat b{font:600 14px/1.2 var(--mono);color:var(--ink-2)}
+  .stat .good b,.stat b.good{color:var(--ok)}
+  .stat b.bad{color:var(--warn)}
 
   .foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
     font:11.5px/1.7 var(--mono);color:var(--muted);letter-spacing:.04em}
@@ -500,14 +502,14 @@
 
     var pct = srcSize() ? Math.round((1 - blob.size / srcSize()) * 100) : 0;
     var bits = [];
-    bits.push("<span>Pixels <b>" + w + " × " + h + "</b></span>");
-    bits.push("<span>Format <b>" + extFor(type).toUpperCase() + "</b></span>");
+    bits.push("<div><span>Pixels</span><b>" + w + " × " + h + "</b></div>");
+    bits.push("<div><span>Format</span><b>" + extFor(type).toUpperCase() + "</b></div>");
     if (quality !== null && quality !== undefined && type !== "image/png"){
-      bits.push("<span>Quality <b>" + Math.round(quality * 100) + "%</b></span>");
+      bits.push("<div><span>Quality</span><b>" + Math.round(quality * 100) + "%</b></div>");
     }
     if (srcSize()){
-      if (pct > 0) bits.push('<span class="good">' + pct + "% smaller</span>");
-      else if (pct < 0) bits.push('<span class="bad">' + Math.abs(pct) + "% bigger</span>");
+      if (pct > 0) bits.push('<div><span>Change</span><b class="good">-' + pct + "%</b></div>");
+      else if (pct < 0) bits.push('<div><span>Change</span><b class="bad">+' + Math.abs(pct) + "%</b></div>");
     }
     outStat.innerHTML = bits.join("");
 
