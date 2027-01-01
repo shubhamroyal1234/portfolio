@@ -34,7 +34,7 @@
   .badge.warn{border-color:rgba(255,190,90,.45);color:#ffcf8a;background:rgba(255,190,90,.1)}
   .src{margin:14px 0 0;font-size:.78rem;color:var(--muted);line-height:1.6;word-break:break-word}
   .src a{color:var(--accent-2)}
-  .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed var(--line-2);border-radius:14px;padding:26px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1.5px dashed var(--line-2);border-radius:14px;padding:26px 16px;cursor:pointer;transition:border-color .2s,background .2s;appearance:none;background:transparent;color:inherit;font:inherit;width:100%}
   .drop:hover,.drop.on{border-color:var(--accent);background:rgba(255,140,89,.06)}
   .drop span{font-size:.92rem;color:var(--ink)}
   .drop small{font-size:.78rem;color:var(--muted)}
@@ -153,11 +153,11 @@
             <h3>Signature <span class="hi">हस्ताक्षर</span></h3>
             <p class="hint" id="sigHint"></p>
 
-            <label class="drop" id="sigDrop">
-              <input type="file" accept="image/*" id="sigFile" hidden>
+            <button class="drop" id="sigDrop" type="button">
               <span>Signature ki photo chuno</span>
               <small>हस्ताक्षर की फोटो चुनें · JPG, PNG, HEIC</small>
-            </label>
+            </button>
+            <input type="file" accept="image/*" id="sigFile" hidden>
 
             <div id="sigEditor" hidden>
               <div class="cropbox" id="sigCrop"><canvas id="sigCanvas"></canvas><div class="frame"></div></div>
