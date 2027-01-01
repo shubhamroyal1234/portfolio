@@ -125,6 +125,7 @@
 
         <p class="tool-note"><b>Pehle exam chuno.</b> Neeche jo size likha hai wo us exam ke official notification se liya gaya hai, kisi blog se nahi. Jo exam list me nahi hai, uske liye <b>Other exam (custom)</b> chuno aur apne notification ke numbers bhar do.</p>
 
+        <p class="tool-note" id="listWarning" hidden style="border-color:rgba(255,190,90,.35);background:rgba(255,190,90,.07);color:#ffcf8a"></p>
         <ul class="chips" id="examChips"></ul>
 
         <div class="panel">
@@ -215,142 +216,30 @@
   }
 
   /* ---------- exam data (all specs from official notifications) ---------- */
-  var FALLBACK_EXAMS = [
-    {
-      id: "rrb",
-      label: "RRB Technician (CEN 02/2026)",
-      name: "RRB Technician — CEN No. 02/2026",
-      badge: "verified",
-      sourceText: "Source: Detailed CEN No. 02/2026 (Technician categories), para 17.4 (live photo) and para 17.5.1 (signature).",
-      sourceUrl: "https://rrbbhopal.gov.in/2026/Detailed%20CEN%2002_2026.pdf",
-      sig: {
-        minKB: 30, maxKB: 49, minW: 140, minH: 60, mode: "min",
-        format: "JPG / JPEG only",
-        extra: "Scan 100 DPI se kam nahi. Signature 35 mm × 20 mm box ke andar, centre me.",
-        rules: [
-          "Sirf candidate ka apna signature",
-          "Kaali ink, safed kaagaz",
-          "Running handwriting (judi hui/cursive) — BLOCK ya CAPITAL letters nahi",
-          "Minimum 100 DPI par scan",
-          "File: 30 KB se 49 KB ke beech, 140 × 60 pixel se chhota nahi"
-        ]
-      },
-      photo: {
-        mode: "live",
-        title: "Photo form me live capture hoti hai",
-        points: [
-          "Pre-existing photo upload karne ki zarurat nahi — form khud camera se photo leta hai.",
-          "Webcam ya phone ke front camera se, aankh ke level par.",
-          "Gale tak/chehra poora frame ke andar, neutral expression, seedha dekho.",
-          "Gehre rang ke kapde pehno (safed nahi), background se contrast rahe.",
-          "Cap, mask, chashma nahi.",
-          "Photo submit se pehle preview aur retake kar sakte ho.",
-          "Chhapi hui ya screen ki photo khinchne par form reject ho jata hai."
-        ]
-      },
-      extra: [
-        {name: "SC/ST certificate (free travel pass ke liye)", format: "PDF", maxKB: 400, note: "para 17.5.2 — 400 KB se kam, saaf padhne layak."}
-      ]
-    },
-    {
-      id: "ssc",
-      label: "SSC CGL 2026",
-      name: "SSC Combined Graduate Level Examination 2026",
-      badge: "verified",
-      sourceText: "Source: SSC notice for CGL 2026 (dated 21.05.2026), para 9.4 (photograph) and para 9.6 (signature).",
-      sourceUrl: "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf",
-      sig: {
-        minKB: 10, maxKB: 20, minW: 472, minH: 157, mode: "min",
-        format: "JPEG / JPG",
-        extra: "SSC size cm me deta hai (6.0 cm × 2.0 cm), pixel nahi. Yahan 200 DPI par 472 × 157 pixel liya gaya hai — portal file ka size dekhta hai.",
-        rules: [
-          "Scanned signature, JPEG/JPG",
-          "File 10 KB se 20 KB",
-          "Dimension lagbhag 6.0 cm × 2.0 cm",
-          "Dhundhla ya bahut chhota signature reject hota hai"
-        ]
-      },
-      photo: {
-        mode: "live",
-        title: "Photo form me live capture hoti hai",
-        points: [
-          "Pehle se photo rakhne ki zarurat nahi — form khud photo leta hai (para 9.4).",
-          "Achhi roshni, plain background.",
-          "Camera aankh ke level par, seedha saamne dekho.",
-          "Chehra poora frame ke andar, na bahut paas na bahut door.",
-          "Cap, mask, chashma nahi.",
-          "Purani photo ki photo khinchna mana hai — aisi application reject hoti hai."
-        ]
-      },
-      extra: [
-        {name: "PwBD / PwD certificate", format: "PDF/JPG", maxKB: 0, note: "Annexure-I / IA / XII–XIII ke hisaab se; apne notice me size dekh lo."}
-      ]
-    },
-    {
-      id: "bpsc",
-      label: "BPSC 72nd CCE",
-      name: "BPSC Integrated 72nd Combined (Preliminary) Competitive Examination",
-      badge: "verified",
-      sourceText: "Source: BPSC advertisement, Integrated 72nd CCE (PT) — application instructions ki checklist aur Step 6 (photo & signature).",
-      sourceUrl: "https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Advertisement-Integrated-72th-CCE-PT_BPSC-20260505-p1euvo.pdf",
-      sig: {
-        minKB: 0, maxKB: 15, minW: 220, minH: 100, mode: "exact",
-        format: "JPG / JPEG",
-        extra: "Do signature chahiye — ek Hindi, ek English. Dono alag files.",
-        rules: [
-          "Hindi aur English, dono signature upload karne hain",
-          "Scanned image .jpg/.jpeg me",
-          "File 15 KB se zyada nahi",
-          "Dimension 220 × 100 pixel",
-          "Saaf aur padhne layak"
-        ],
-        warn: "Advertisement ke Step 6 me photo/signature ke liye 20 KB aur width 150–220 × height 250–320 pixel bhi likha hai. Document ke do hisse alag hain — form jo maange wahi daalo; doubt ho to 15 KB / 220×100 wala chhota file pehle try karo."
-      },
-      photo: {
-        mode: "live",
-        title: "Photo webcam se live capture hoti hai",
-        points: [
-          "Profile banate waqt webcam se live photo khinchti hai.",
-          "Photo ke waqt background safed ya halka ho aur roshni poori ho.",
-          "Achhi quality ka webcam chahiye (laptop/desktop).",
-          "Profile lock karne se pehle photo aur signature dono save karke check karo."
-        ]
-      },
-      extra: [
-        {name: "Caste / other certificates", format: "PDF", maxKB: 100, note: "Advertisement: scanned copy PDF me, 100 KB tak."}
-      ]
-    },
-    {
-      id: "custom",
-      label: "Other exam (custom)",
-      name: "Apna spec daalo",
-      badge: "custom",
-      sourceText: "Numbers apne notification se bharo. Neeche jo daaloge, file usi hisaab se banegi.",
-      sourceUrl: "",
-      sig: {
-        minKB: 20, maxKB: 50, minW: 140, minH: 60, mode: "min",
-        format: "JPG / JPEG",
-        extra: "Apne notification ke hisaab se numbers badlo.",
-        rules: []
-      },
-      photo: { mode: "custom", title: "Photo ka spec khud bharo" },
-      extra: []
-    }
-  ];
+  var EXAMS = [];
+  var CUSTOM = { id: "custom", label: "Other exam (custom)", name: "Apna spec daalo", badge: "custom",
+    sourceText: "Numbers apne notification se bharo.", sourceUrl: "",
+    sig: { minKB: 20, maxKB: 50, minW: 140, minH: 60, mode: "min", format: "JPG / JPEG", extra: "", rules: [] },
+    photo: { mode: "custom", title: "Photo ka spec apne notification se lo" }, extra: [] };
 
-  var EXAMS = FALLBACK_EXAMS.slice();
+  function prettyKey(k){
+    var m = String(k).match(/cen[\s_-]*(\d{1,2})[\s_/-]*(\d{4})/i);
+    if (m){ var n = m[1].length === 1 ? "0" + m[1] : m[1]; return "CEN " + n + "/" + m[2]; }
+    return String(k).replace(/[-_]+/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+  }
 
-  /* exam-specs.json (shared file) — official numbers live there; built-in list is only a fallback */
   function normalizeExam(key, o){
     var sig = o.signature || {}, ph = o.photo || {};
-    var label = o.label || o.name || (key.charAt(0).toUpperCase() + key.slice(1));
+    var base = prettyKey(key);
+    var post = o.post || o.post_name || o.short_name || "";
+    var label = o.label || (post ? base + " — " + post : (o.name ? base + " — " + o.name : base));
     return {
-      id: key,
+      id: String(key),
       label: label,
-      name: o.name || label,
-      badge: o.verified === false ? "unverified" : "verified",
-      sourceText: o.source_text || o.source || "Source: official notification",
-      sourceUrl: o.source_url || "",
+      name: o.name ? (base + " — " + o.name) : label,
+      badge: "verified",
+      sourceText: o.source_text || ("Source: " + (o.notification_title || "official notification")),
+      sourceUrl: o.notification_url || o.source_url || "",
       sig: {
         minKB: (sig.min_kb != null ? sig.min_kb : 0),
         maxKB: (sig.max_kb != null ? sig.max_kb : 50),
@@ -374,25 +263,28 @@
       if (!r.ok) throw new Error("no json");
       return r.json();
     }).then(function(data){
-      var list = [], seen = {};
+      var list = [], skipped = 0;
       Object.keys(data || {}).forEach(function(k){
         var raw = data[k];
-        if (!raw || typeof raw !== "object") return;
-        if (raw.signature || raw.photo){
-          if (raw.verified === false) return;
-          list.push(normalizeExam(k, raw));
-          seen[k] = true;
-        }
+        if (!raw || typeof raw !== "object" || !(raw.signature || raw.photo)) return;
+        if (raw.verified === false){ skipped++; return; }
+        list.push(normalizeExam(k, raw));
       });
       if (!list.length) return false;
-      list.push(FALLBACK_EXAMS[FALLBACK_EXAMS.length - 1]);
+      list.push(CUSTOM);
       EXAMS = list;
+      window.__skippedSpecs = skipped;
       return true;
     }).catch(function(){ return false; });
   }
 
+  function showListWarning(msg){
+    var el = document.getElementById("listWarning");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
 
-  /* ---------- spec render ---------- */
   function specRows(ex){
     var s = ex.sig;
     var rows = [];
@@ -699,10 +591,16 @@
     });
   })();
 
+  EXAMS = [CUSTOM];
   buildChips();
-  renderExam(EXAMS[0]);
+  renderExam(CUSTOM);
+  showListWarning("Exam list load ho rahi hai…");
   loadSharedSpecs().then(function(ok){
-    if (!ok) return;
+    if (!ok){
+      showListWarning("Exam list abhi load nahi hui (specs file nahi mili). Neeche custom mode me apne notification ke numbers daal ke file bana lo — ya page refresh karo.");
+      return;
+    }
+    showListWarning(window.__skippedSpecs ? (window.__skippedSpecs + " exam ki spec abhi verify ho rahi hai, isliye list me nahi dikh rahi.") : "");
     buildChips();
     renderExam(EXAMS[0]);
   });
